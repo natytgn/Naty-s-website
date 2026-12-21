@@ -9,6 +9,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#FAF6F0">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script src="assets/js/theme-init.js"></script>
   <link rel="preload" href="assets/fonts/work-sans-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
   <script type="module" src="assets/js/home.js"></script>
@@ -17,7 +18,18 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header id="site-header" class="relative border-b-2 border-ink"></header>
   <main id="main" class="flex-1">
-    <section class="relative overflow-hidden" aria-labelledby="hero-headline">
+    <nav class="section-nav" aria-label="On this page">
+      <ul class="container-site">
+        <li><a href="#intro">Intro</a></li>
+        <li><a href="#services">What I do</a></li>
+        <li><a href="#work">Projects</a></li>
+        <li><a href="#writing">Posts</a></li>
+        <li><a href="#about-me">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <section id="intro" class="relative overflow-hidden" aria-labelledby="hero-headline">
       <div aria-hidden="true">
         <svg class="sticker absolute w-14 h-14 md:w-20 md:h-20 text-pink rot-n12 float hover-pop left-[4%] top-6 md:top-10" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#lock"></use></svg>
         <svg class="sticker absolute w-12 h-12 md:w-20 md:h-20 text-blue rot-12 float float-delay hover-pop right-[4%] top-4 md:top-8" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#bug"></use></svg>
@@ -55,12 +67,12 @@
       </div>
     </section>
 
-    <section class="container-site py-14" aria-labelledby="what-i-do">
+    <section id="services" class="container-site py-14" aria-labelledby="what-i-do">
       <h2 id="what-i-do" class="text-h2">What I do</h2>
-      <ul id="services" class="mt-8 grid gap-6 md:grid-cols-3"></ul>
+      <ul id="services-list" class="mt-8 grid gap-6 md:grid-cols-3"></ul>
     </section>
 
-    <section class="container-site py-14" aria-labelledby="featured-h">
+    <section id="work" class="container-site py-14" aria-labelledby="featured-h">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h2 id="featured-h" class="text-h2">Featured projects</h2>
         <a class="link font-extrabold inline-flex items-center gap-2" href="projects.html">All projects <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#arrow-right"></use></svg></a>
@@ -68,7 +80,7 @@
       <ul id="featured" class="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3"></ul>
     </section>
 
-    <section class="container-site py-14" aria-labelledby="latest-h">
+    <section id="writing" class="container-site py-14" aria-labelledby="latest-h">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h2 id="latest-h" class="text-h2">Latest posts</h2>
         <a class="link font-extrabold inline-flex items-center gap-2" href="blog.html">All posts <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#arrow-right"></use></svg></a>
@@ -76,7 +88,7 @@
       <ul id="latest" class="mt-4 card px-6"></ul>
     </section>
 
-    <section class="container-site py-14" aria-labelledby="home-about-h">
+    <section id="about-me" class="container-site py-14" aria-labelledby="home-about-h">
       <div class="grid gap-8 md:grid-cols-[320px_1fr] items-center">
         <div id="home-about-photo" class="flex justify-center"></div>
         <div>
@@ -95,6 +107,11 @@
         <div id="contact-links" class="mt-6 flex flex-wrap gap-3"></div>
       </div>
     </section>
+    <!-- Netlify Forms looks for this hidden form at deploy time. The visible form is built by site.js. -->
+    <form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="feedback">
+      <textarea name="message"></textarea><input type="email" name="email"><input name="page"><input name="bot-field">
+    </form>
   </main>
   <footer id="site-footer" class="border-t-2 border-ink"></footer>
   <noscript><p class="container-site py-4">This site uses JavaScript to load its content. You can still <a class="link" href="cv.pdf">download the CV</a>.</p></noscript>

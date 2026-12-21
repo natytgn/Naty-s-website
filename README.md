@@ -10,13 +10,15 @@ Only the `site/` folder is the website. Everything else in the repo is for you a
 
 ```
 site/                     ← the website (this folder is what Netlify or your host serves)
-  index.html, projects.html, project.html, blog.html, post.html, gallery.html, cv.html, about.html, 404.html
+  index.html, projects.html, project.html, blog.html, post.html, gallery.html, publications.html, cv.html, about.html, 404.html
   cv.pdf                  CV download (replace with your own, or upload one in the CMS)
   content/
     site.json             homepage text, About page, contact links, CV PDF path
     projects.json         all projects
     gallery.json          Gallery & artifacts items
+    publications.json     papers, reports and talks
     viz/<name>.json       data for charts and interactive figures (sample-*.json are templates)
+    viz/<name>.csv        optional data table for the scatter chart
     cv.json               web CV
     posts.json            the list of published posts
     posts/<id>.md         one Markdown file per post
@@ -125,7 +127,7 @@ The "Visit live site" button only appears when the box is ticked **and** the lin
 
 ## Charts and interactive figures
 
-There are six templates, each driven by a small JSON file in `site/content/viz/`:
+There are seven templates, each driven by a small JSON file in `site/content/viz/`:
 
 | Type | Template | What it shows |
 | --- | --- | --- |
@@ -135,6 +137,7 @@ There are six templates, each driven by a small JSON file in `site/content/viz/`
 | `timeline` | `sample-timeline.json` | Milestones in order |
 | `beforeafter` | `sample-beforeafter.json` | Two pictures with a drag slider |
 | `architecture` | `sample-architecture.json` | Clickable boxes and arrows; select a box for details |
+| `scatter` | `sample-scatter.json` + `sample-scatter.csv` | Benchmark scores over time, against compute, and as a leaderboard |
 
 Every figure shows a type label, a title, a one-line subtitle, a source note, a "Download data" link and a text alternative ("Show the data as text"). On phones the architecture diagram turns into a list of buttons. Set `"sample": true` to show a **Sample data** badge.
 
@@ -152,12 +155,45 @@ my-chart.json
 
 **Use it in the gallery:** pick or upload the JSON file in the gallery item's **Chart or demo data** field.
 
-`site/content/posts/sample-visuals.md` shows all six. Delete it, and remove it from Published posts, once you have your own.
+`site/content/posts/sample-visuals.md` shows all seven. Delete it, and remove it from Published posts, once you have your own.
+
+### The benchmark scatter chart
+
+`sample-scatter.json` holds the settings and `sample-scatter.csv` holds the points. To use your own results, replace the CSV (same column names) or copy both files under a new name and point `"data"` at your CSV. You can also put the points straight into the JSON as `"points": [...]` instead of `"data"`.
+
+CSV columns: `name, org, category, date (YYYY-MM-DD), compute (FLOP, e.g. 1.5e24), score, low, high`. `low` and `high` are the error bar ends and can be left empty. `category` must match one of the ids in `"categories"` (at most three, so the colours stay easy to tell apart; each also gets its own marker shape).
+
+In the JSON you can set: `metric` (label, unit, min, max), `categories`, `views` (which tabs to show: `x: "date"`, `x: "compute"`, and `id: "leaderboard"`), `references` (dashed lines such as a human baseline), and `defaults` (starting view, `linear` or `logit` scale, and whether the frontier, error bars and labels start on).
+
+Visitors can switch tabs, hide groups from the legend, search, narrow the dates, switch to a logit scale, and toggle the frontier, error bars and labels in **Settings** (beside the chart on wide screens, below it on phones). **Share** copies a link that reopens the same view, **PNG** downloads a picture with the title, sample note and source, and **CSV** downloads the points currently shown. The chart follows the colour theme.
+
+The scatter code (`assets/js/viz-scatter.js`) only loads on pages that use it.
 
 ## Gallery & artifacts
 
 `gallery.html` shows cards you can filter by type (chart, interactive, image, artifact) and topic. Selecting a card opens a larger view: the picture, the live chart or demo, and an optional external link.
 Edit the items in the CMS under **Gallery & artifacts**. The starter items are all marked **Sample**.
+
+## Publications
+
+`publications.html` lists papers, reports and talks, newest first, with filters for type and year (the filters also work as links, e.g. `publications.html?type=talk&year=2025`). Edit them in the CMS under **Publications**: title, authors, date, venue, type, summary, and optional PDF, code and DOI links. A DOI can be typed as `10.1234/abcd` and becomes a doi.org link. The three starter entries are marked **Sample**. Replace or delete them.
+
+## Colour themes
+
+Visitors pick Pop, Dark, Pastel or High contrast from the menu. Their choice is remembered on that device. On a first visit the site uses Dark if their device is in dark mode, otherwise the default you set in the CMS under **Site settings → Homepage, About and contact → Default colour theme**. Theme colours are in `styles/input.css` (`[data-theme="dark"]` and so on). Text meets WCAG AA contrast and chart colours stay at 3:1 or more in every theme. Re-check if you change them.
+
+## Feedback button
+
+Every page has **Back to top** and **Feedback** buttons in the corner (smaller, icon-only buttons on phones, which slide away while you scroll down). Feedback opens a small form (message, optional email) that is sent with **Netlify Forms**:
+
+1. In Netlify, open the site → **Forms** → **Enable form detection**, then deploy once.
+2. Messages appear under **Forms → feedback**. Set up email alerts under **Forms → Form notifications**.
+
+Spam protection: a hidden honeypot field, a short time check, and Netlify's own spam filter. The form only works on Netlify. Locally, and on shared hosting, it shows "Sorry, that didn't send", and points people to the contact links.
+
+## Homepage section links
+
+The bar under the header on the homepage jumps to each section and highlights the one you're reading.
 
 ## Photos of you
 

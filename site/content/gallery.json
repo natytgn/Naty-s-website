@@ -1,6 +1,21 @@
 {
   "items": [
     {
+      "id": "sample-scatter",
+      "title": "Sample: benchmark scores over time",
+      "type": "interactive",
+      "topics": [
+        "AI evals"
+      ],
+      "date": "2026-12-21",
+      "summary": "Scatter chart with tabs, filters, a frontier line and CSV/PNG downloads. Made-up data.",
+      "image": "",
+      "imageAlt": "",
+      "visual": "sample-scatter.json",
+      "link": "",
+      "sample": true
+    },
+    {
       "id": "sample-architecture",
       "title": "Sample: a web app with security controls",
       "type": "interactive",

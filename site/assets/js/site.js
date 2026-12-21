@@ -203,10 +203,48 @@ export function setMeta({ title, description }) {
   if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description);
 }
 
+export const THEMES = [
+  ['pop', 'Pop'],
+  ['dark', 'Dark'],
+  ['pastel', 'Pastel'],
+  ['contrast', 'High contrast'],
+];
+const THEME_COLORS = { pop: '#FAF6F0', dark: '#141416', pastel: '#F7F4FB', contrast: '#FFFFFF' };
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+
+export function currentTheme() {
+  return document.documentElement.dataset.theme || 'pop';
+}
+
+function applyTheme(name) {
+  const t = THEMES.some(([k]) => k === name) ? name : 'pop';
+  if (t === 'pop') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[t]);
+  document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
+}
+
+/** First visit: follow system dark mode, otherwise the default picked in the CMS. */
+function initTheme(site) {
+  const saved = store.get('theme');
+  const def = THEMES.some(([k]) => k === site.defaultTheme) ? site.defaultTheme : 'pop';
+  store.set('theme-default', def);
+  const dark = window.matchMedia?.('(prefers-color-scheme: dark)');
+  if (!saved) applyTheme(dark?.matches ? 'dark' : def);
+  else applyTheme(saved);
+  dark?.addEventListener?.('change', (e) => {
+    if (!store.get('theme')) applyTheme(e.matches ? 'dark' : def);
+  });
+}
+
 const NAV = [
   ['projects.html', 'Projects', 'projects'],
   ['blog.html', 'Blog', 'blog'],
   ['gallery.html', 'Gallery', 'gallery'],
+  ['publications.html', 'Publications', 'publications'],
   ['cv.html', 'CV', 'cv'],
   ['about.html', 'About', 'about'],
 ];
@@ -222,18 +260,31 @@ function renderHeader(site) {
     <div class="container-site flex items-center justify-between gap-4 py-4">
       <a href="./" class="flex items-center gap-2 no-underline font-extrabold text-lg" aria-label="${esc(site.name)}, home">
         ${sticker('terminal', 'w-9 h-9 text-yellow rot-n6 wiggle')}
-        <span>${t(site.name)}</span>
+        <span class="xl:whitespace-nowrap">${t(site.name)}</span>
       </a>
-      <button type="button" class="btn btn-sm md:hidden" aria-expanded="false" aria-controls="site-nav" id="nav-toggle">
+      <button type="button" class="btn btn-sm xl:hidden" aria-expanded="false" aria-controls="site-nav" id="nav-toggle">
         ${icon('list')}<span>Menu</span>
       </button>
-      <nav id="site-nav" aria-label="Main" class="hidden md:block absolute md:static left-0 right-0 top-full z-20 bg-bg md:bg-transparent border-b-2 md:border-0 border-ink">
-        <ul class="container-site md:w-auto md:p-0 flex flex-col md:flex-row md:items-center gap-3 md:gap-6 py-4 md:py-0">
+      <nav id="site-nav" aria-label="Main" class="hidden xl:block absolute xl:static left-0 right-0 top-full z-20 bg-bg xl:bg-transparent border-b-2 xl:border-0 border-ink">
+        <ul class="container-site xl:w-auto xl:p-0 flex flex-col xl:flex-row xl:items-center gap-3 xl:gap-4 py-4 xl:py-0">
           ${links}
-          <li><a class="btn btn-sm btn-yellow" href="${esc(safeUrl(site.cvPdf) || 'cv.pdf')}" download>${icon('download')}Download CV</a></li>
+          <li>
+            <label class="sr-only" for="theme-select">Colour theme</label>
+            <select id="theme-select" class="theme-select">
+              ${THEMES.map(([k, label]) => `<option value="${k}">${label}</option>`).join('')}
+            </select>
+          </li>
+          <li><a class="btn btn-sm btn-yellow" href="${esc(safeUrl(site.cvPdf) || 'cv.pdf')}" download>${icon('download')}<span class="whitespace-nowrap">Download CV</span></a></li>
         </ul>
       </nav>
     </div>`;
+  const picker = header.querySelector('#theme-select');
+  picker.value = currentTheme();
+  picker.addEventListener('change', () => {
+    store.set('theme', picker.value);
+    applyTheme(picker.value);
+  });
+  document.addEventListener('themechange', (e) => { picker.value = e.detail; });
   const toggle = header.querySelector('#nav-toggle');
   const nav = header.querySelector('#site-nav');
   toggle.addEventListener('click', () => {
@@ -285,8 +336,10 @@ export function showError(el, err) {
 /** Call once per page: renders header + footer and returns site settings. */
 export async function initPage() {
   const site = await loadJSON('content/site.json');
+  initTheme(site);
   renderHeader(site);
   renderFooter(site);
+  renderFloating();
   return site;
 }
 
@@ -299,4 +352,122 @@ export function photoFrame(src, alt, cls = '') {
       ${sticker('person', 'w-[78%] h-[78%] text-yellow')}
       <span class="absolute top-3 left-3 pill bg-card text-xs"><span class="todo">[TODO photo]</span></span>
     </div>`;
+}
+
+// ---------- Floating "Back to top" + "Feedback" ----------
+function renderFloating() {
+  const wrap = document.createElement('div');
+  wrap.className = 'float-actions';
+  wrap.innerHTML = `
+    <button type="button" class="fab" id="to-top" hidden>${icon('arrow-up')}<span class="fab-text">Back to top</span></button>
+    <button type="button" class="fab" id="feedback-open" aria-haspopup="dialog">${icon('chat-left-text')}<span class="fab-text">Feedback</span></button>`;
+  document.body.append(wrap);
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'feedback-dialog';
+  dialog.setAttribute('aria-labelledby', 'fb-title');
+  dialog.innerHTML = `
+    <form name="feedback" method="POST" class="p-5 md:p-6 grid gap-4" novalidate>
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="fb-title" class="text-h3">Send feedback</h2>
+        <button type="button" class="btn btn-sm" data-close aria-label="Close">${icon('x-lg')}</button>
+      </div>
+      <input type="hidden" name="form-name" value="feedback">
+      <input type="hidden" name="page" value="">
+      <p class="fb-hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="grid gap-1">
+        <label for="fb-message" class="font-extrabold">Message</label>
+        <textarea id="fb-message" name="message" rows="4" maxlength="2000" required class="fb-input" aria-describedby="fb-message-err"></textarea>
+        <p id="fb-message-err" class="fb-error" hidden>Please write a message.</p>
+      </div>
+      <div class="grid gap-1">
+        <label for="fb-email" class="font-extrabold">Email <span class="font-normal text-muted">(optional, if you'd like a reply)</span></label>
+        <input id="fb-email" name="email" type="email" maxlength="200" autocomplete="email" class="fb-input" aria-describedby="fb-email-err">
+        <p id="fb-email-err" class="fb-error" hidden>That email address doesn't look right.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" class="btn btn-yellow">Send</button>
+        <p class="fb-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>`;
+  document.body.append(dialog);
+
+  // Back to top: appears after scrolling; hides while scrolling down on phones so it never sits on content.
+  const top = wrap.querySelector('#to-top');
+  let lastY = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      top.hidden = scrollY < 600;
+      const small = matchMedia('(max-width: 639px)').matches;
+      wrap.classList.toggle('is-tucked', small && scrollY > lastY + 4 && scrollY > 200);
+      if (scrollY < lastY - 4) wrap.classList.remove('is-tucked');
+      lastY = scrollY;
+    },
+    { passive: true },
+  );
+  top.addEventListener('click', () => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    document.querySelector('#site-header a')?.focus({ preventScroll: true });
+  });
+
+  // Feedback form (Netlify Forms). Spam protection: honeypot field + Netlify's
+  // built-in spam filter + a minimum time before sending.
+  const form = dialog.querySelector('form');
+  const status = form.querySelector('.fb-status');
+  const msg = form.querySelector('#fb-message');
+  const email = form.querySelector('#fb-email');
+  let openedAt = 0;
+  const opener = wrap.querySelector('#feedback-open');
+  opener.addEventListener('click', () => {
+    openedAt = Date.now();
+    status.textContent = '';
+    status.className = 'fb-status';
+    form.elements.page.value = location.pathname + location.search;
+    dialog.showModal();
+    msg.focus();
+  });
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => opener.focus());
+
+  const showErr = (input, on) => {
+    input.setAttribute('aria-invalid', String(on));
+    form.querySelector(`#${input.id}-err`).hidden = !on;
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const badMsg = !msg.value.trim();
+    const badEmail = email.value.trim() !== '' && !email.checkValidity();
+    showErr(msg, badMsg);
+    showErr(email, badEmail);
+    if (badMsg) return msg.focus();
+    if (badEmail) return email.focus();
+    // Bots fill the honeypot or submit instantly: pretend it worked, send nothing.
+    if (form.elements['bot-field'].value || Date.now() - openedAt < 2500) {
+      status.textContent = 'Thanks! Your feedback was sent.';
+      return;
+    }
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;
+    status.className = 'fb-status';
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(form)).toString(),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      status.className = 'fb-status is-ok';
+      status.textContent = 'Thanks! Your feedback was sent.';
+    } catch {
+      status.className = 'fb-status is-error';
+      status.textContent = "Sorry, that didn't send. Please try again, or use the contact links on the About page.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
 }

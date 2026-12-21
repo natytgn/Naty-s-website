@@ -18,8 +18,8 @@ const KIND = {
   timeline: 'Timeline',
   beforeafter: 'Before and after',
   architecture: 'Architecture',
+  scatter: 'Benchmark',
 };
-const SERIES_COLORS = ['#232321', '#1F9E8F', '#FF90E8', '#8FA6EC', '#F8C944'];
 
 /** Turn "sample-bar.json" or "/content/viz/x.json" into a safe relative path, or ''. */
 export function vizPath(ref) {
@@ -74,7 +74,7 @@ function bar(spec) {
 
 // ---------- Line: SVG, scales to the container ----------
 function line(spec) {
-  const series = (spec.series ?? []).map((s, i) => ({ name: s.name, color: SERIES_COLORS[i % SERIES_COLORS.length], points: (s.points ?? []).map((p) => ({ x: String(p.x), y: num(p.y) })) }));
+  const series = (spec.series ?? []).map((s, i) => ({ name: s.name, cls: `ser-${(i % 6) + 1}`, points: (s.points ?? []).map((p) => ({ x: String(p.x), y: num(p.y) })) }));
   const xs = [...new Set(series.flatMap((s) => s.points.map((p) => p.x)))];
   const max = niceMax(Math.max(...series.flatMap((s) => s.points.map((p) => p.y)), 0));
   const W = 640, H = 320, L = 48, R = 24, T = 16, B = 40;
@@ -90,12 +90,12 @@ function line(spec) {
       ${series
         .map(
           (s) => `
-        <polyline fill="none" stroke="${s.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${s.points.map((p) => `${x(p.x)},${y(p.y)}`).join(' ')}"/>
-        ${s.points.map((p) => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="4.5" fill="#fff" stroke="${s.color}" stroke-width="2.5"><title>${esc(s.name)}, ${esc(p.x)}: ${esc(fmt(p.y, spec.unit))}</title></circle>`).join('')}`,
+        <polyline fill="none" class="${s.cls} ser-line" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${s.points.map((p) => `${x(p.x)},${y(p.y)}`).join(' ')}"/>
+        ${s.points.map((p) => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="4.5" class="${s.cls} ser-dot" stroke-width="2.5"><title>${esc(s.name)}, ${esc(p.x)}: ${esc(fmt(p.y, spec.unit))}</title></circle>`).join('')}`,
         )
         .join('')}
     </svg>`;
-  const legend = `<ul class="viz-legend" role="list">${series.map((s) => `<li><span class="viz-swatch" data-color="${s.color}"></span>${t(s.name)}</li>`).join('')}</ul>`;
+  const legend = `<ul class="viz-legend" role="list">${series.map((s) => `<li><span class="viz-swatch ${s.cls} ser-bg"></span>${t(s.name)}</li>`).join('')}</ul>`;
   const rows = xs.map((xv) => [xv, ...series.map((s) => { const p = s.points.find((q) => q.x === xv); return p ? fmt(p.y) : '–'; })]);
   return { body: legend + svg + (spec.yLabel ? `<p class="viz-axis-note">${t(spec.yLabel)}${spec.unit ? ` (${esc(spec.unit)})` : ''}</p>` : ''), alt: dataTable([spec.xLabel ?? 'X', ...series.map((s) => s.name)], rows) };
 }
@@ -173,7 +173,7 @@ function architecture(spec) {
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
   const edges = (spec.edges ?? []).filter((e) => byId[e.from] && byId[e.to]);
   const W = spec.width ?? 800, H = spec.height ?? 440, NW = 150, NH = 58;
-  const fill = { user: '#FFFFFF', edge: '#F8C944', app: '#8FA6EC', data: '#FF90E8', security: '#1F9E8F', external: '#EFE9DF' };
+  const KINDS = ['user', 'edge', 'app', 'data', 'security', 'external'];
   // Clip an edge to the node rectangles so arrows touch the border.
   const clip = (from, to) => {
     const dx = to.x - from.x, dy = to.y - from.y;
@@ -182,7 +182,7 @@ function architecture(spec) {
   };
   const svg = `
     <svg viewBox="0 0 ${W} ${H}" class="viz-svg viz-arch" role="group" aria-label="${esc(spec.title ?? 'Architecture diagram')}. Select a component for details.">
-      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#232321"/></marker></defs>
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="viz-arrow"/></marker></defs>
       ${edges
         .map((e) => {
           const a = byId[e.from], b = byId[e.to];
@@ -199,9 +199,9 @@ function architecture(spec) {
       ${nodes
         .map(
           (n) => `
-        <g class="viz-node" data-node="${esc(n.id)}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(n.label)}">
-          <rect x="${n.x - NW / 2 + 4}" y="${n.y - NH / 2 + 4}" width="${NW}" height="${NH}" rx="10" fill="#232321"/>
-          <rect x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="10" fill="${fill[n.kind] ?? '#FFFFFF'}" stroke="#232321" stroke-width="2.5" class="viz-node-box"/>
+        <g class="viz-node" data-kind="${KINDS.includes(n.kind) ? n.kind : 'user'}" data-node="${esc(n.id)}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(n.label)}">
+          <rect x="${n.x - NW / 2 + 4}" y="${n.y - NH / 2 + 4}" width="${NW}" height="${NH}" rx="10" class="viz-node-shadow"/>
+          <rect x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="10" stroke-width="2.5" class="viz-node-box node-${KINDS.includes(n.kind) ? n.kind : 'user'}"/>
           <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" class="viz-node-text">${esc(n.label)}</text>
         </g>`,
         )
@@ -274,7 +274,6 @@ export function renderSpec(spec, src = '') {
 
 function hydrate(fig, spec) {
   for (const el of fig.querySelectorAll('[data-w]')) el.style.width = `${Math.max(0, Math.min(100, Number(el.dataset.w)))}%`;
-  for (const el of fig.querySelectorAll('[data-color]')) el.style.background = el.dataset.color;
   RENDER[spec.type]?.(spec).init?.(fig);
 }
 
@@ -290,6 +289,12 @@ export async function mountVisuals(root = document) {
       }
       try {
         const spec = await loadJSON(path);
+        if (spec?.type === 'scatter') {
+          // The scatter template is bigger, so it only loads when a page uses it.
+          const mod = await import('./viz-scatter.js');
+          RENDER.scatter = mod.scatter;
+          await mod.prepareScatter(spec, path);
+        }
         slot.innerHTML = renderSpec(spec, path);
         hydrate(slot.querySelector('figure'), spec);
       } catch (err) {

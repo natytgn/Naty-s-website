@@ -25,7 +25,7 @@ async function main() {
     document.getElementById('home-about-photo').innerHTML = photoFrame(about.photo, about.photoAlt, 'max-w-[320px] w-full');
     document.getElementById('home-about-intro').innerHTML = t(about.intro);
 
-    document.getElementById('services').innerHTML = (site.services ?? [])
+    document.getElementById('services-list').innerHTML = (site.services ?? [])
       .map(
         (s, i) => `
         <li class="card ${ACCENT[s.accent] ?? 'bg-card'} p-6 flex flex-col gap-3">
@@ -49,3 +49,29 @@ async function main() {
 }
 
 main();
+
+// Section links: highlight the section currently in view.
+(() => {
+  const links = [...document.querySelectorAll('.section-nav a')];
+  const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const set = (id) => {
+    for (const a of links) {
+      const on = a.getAttribute('href') === `#${id}`;
+      if (on) {
+        a.setAttribute('aria-current', 'true');
+        a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } else a.removeAttribute('aria-current');
+    }
+  };
+  const visible = new Map();
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+      const best = sections.find((s) => (visible.get(s.id) ?? 0) > 0);
+      if (best) set(best.id);
+    },
+    { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.01] },
+  );
+  sections.forEach((s) => io.observe(s));
+  set(sections[0]?.id);
+})();

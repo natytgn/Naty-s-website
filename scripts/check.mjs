@@ -20,7 +20,8 @@ async function checkViz(ref, where) {
   const path = /^[a-z0-9-]+\.json$/.test(r) ? `content/viz/${r}` : r;
   if (!(await exists(path))) return err(`${where}: visual not found: ${ref}`);
   const spec = await json(path);
-  if (spec && !['bar', 'line', 'table', 'timeline', 'beforeafter', 'architecture'].includes(spec.type)) err(`${path}: unknown type "${spec.type}"`);
+  if (spec?.type === 'scatter' && typeof spec.data === 'string' && !(await exists(path.replace(/[^/]*$/, '') + spec.data))) err(`${path}: data file not found: ${spec.data}`);
+  if (spec && !['bar', 'line', 'table', 'timeline', 'beforeafter', 'architecture', 'scatter'].includes(spec.type)) err(`${path}: unknown type "${spec.type}"`);
 }
 
 const site = await json('content/site.json');
@@ -58,6 +59,18 @@ for (const g of gallery) {
   if (g.visual) await checkViz(g.visual, `gallery item "${g.id}"`);
 }
 ok(`${gallery.length} gallery items (${gallery.filter((g) => g.sample).length} marked sample)`);
+
+const pubs = (await json('content/publications.json'))?.publications ?? [];
+const pids = new Set();
+for (const p of pubs) {
+  if (!/^[a-z0-9-]+$/.test(p.id ?? '')) err(`publication "${p.title}" has an invalid id`);
+  if (pids.has(p.id)) err(`two publications share the id "${p.id}"`);
+  pids.add(p.id);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date ?? '')) warn(`publication "${p.id}": date should look like 2026-05-31`);
+  if (p.pdf && !/^https:/.test(p.pdf) && !(await exists(p.pdf.replace(/^\//, '')))) err(`publication "${p.id}": PDF not found: ${p.pdf}`);
+  if (p.code && !/^https:\/\//.test(p.code)) err(`publication "${p.id}": code link must start with https://`);
+}
+ok(`${pubs.length} publications (${pubs.filter((p) => p.sample).length} marked sample)`);
 for (const [k, a] of [['heroPhoto', 'heroPhotoAlt']]) if (site?.[k] && !site?.[a]) warn('homepage photo has no description (alt text)');
 if (site?.about?.photo && !site?.about?.photoAlt) warn('About photo has no description (alt text)');
 for (const id of published) {

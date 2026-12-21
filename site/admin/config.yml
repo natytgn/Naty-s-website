@@ -160,6 +160,42 @@ collections:
               - { name: link, label: "External link (optional, https)", widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
               - { name: sample, label: This is sample data, widget: boolean, default: false }
 
+  - name: publications
+    label: Publications
+    files:
+      - name: publications
+        label: Publications
+        file: site/content/publications.json
+        fields:
+          - name: publications
+            label: Publications
+            label_singular: Publication
+            widget: list
+            summary: "{{fields.date}} · {{fields.title}}"
+            fields:
+              - { name: id, label: "ID (lowercase letters, numbers, dashes)", widget: string, pattern: ["^[a-z0-9-]+$", "Lowercase letters, numbers and dashes only"] }
+              - { name: title, label: Title, widget: string }
+              - { name: authors, label: Authors, widget: list, hint: "One name per line, in the order they appear on the paper." }
+              - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+              - { name: venue, label: "Venue (journal, conference, event)", widget: string, required: false }
+              - name: type
+                label: Type
+                widget: select
+                default: preprint
+                options:
+                  - { label: Journal article, value: journal }
+                  - { label: Conference paper, value: conference }
+                  - { label: Workshop paper, value: workshop }
+                  - { label: Preprint, value: preprint }
+                  - { label: Report, value: report }
+                  - { label: Thesis, value: thesis }
+                  - { label: Talk, value: talk }
+              - { name: summary, label: Short summary, widget: text, required: false }
+              - { name: pdf, label: PDF (upload or link), widget: file, required: false }
+              - { name: code, label: "Code link (https)", widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
+              - { name: doi, label: "DOI (e.g. 10.1234/abcd) or https link", widget: string, required: false }
+              - { name: sample, label: This is a sample entry, widget: boolean, default: false }
+
   # ---------------------------------------------------------------- Site settings
   - name: settings
     label: Site settings
@@ -171,6 +207,7 @@ collections:
         file: site/content/site.json
         fields:
           - { name: name, label: Your name, widget: string }
+          - { name: defaultTheme, label: Default colour theme, widget: select, default: pop, options: [{ label: "Pop (bright)", value: pop }, { label: Dark, value: dark }, { label: Pastel, value: pastel }, { label: High contrast, value: contrast }], hint: "What first-time visitors see. Visitors can still switch, and dark-mode devices start on Dark." }
           - { name: role, label: Role line, widget: string }
           - { name: headline, label: Homepage headline, widget: string }
           - { name: intro, label: Homepage intro, widget: text }

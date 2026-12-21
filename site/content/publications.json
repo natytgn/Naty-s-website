@@ -1,0 +1,43 @@
+{
+  "publications": [
+    {
+      "id": "sample-eval-report",
+      "title": "Sample: a small benchmark for checking model answers on security questions",
+      "authors": ["Natnael [TODO surname]", "Co-author A"],
+      "date": "2026-06-01",
+      "venue": "[TODO venue] (sample entry)",
+      "type": "preprint",
+      "summary": "Placeholder entry that shows how a publication looks. Replace it with a real paper, or delete it.",
+      "pdf": "",
+      "code": "",
+      "doi": "",
+      "sample": true
+    },
+    {
+      "id": "sample-workshop-paper",
+      "title": "Sample: lessons from hardening a CI/CD pipeline",
+      "authors": ["Natnael [TODO surname]"],
+      "date": "2025-11-15",
+      "venue": "[TODO workshop name] (sample entry)",
+      "type": "workshop",
+      "summary": "Placeholder entry for a workshop paper. Nothing here is real.",
+      "pdf": "",
+      "code": "",
+      "doi": "",
+      "sample": true
+    },
+    {
+      "id": "sample-talk",
+      "title": "Sample: a talk on thin clients for public libraries",
+      "authors": ["Natnael [TODO surname]"],
+      "date": "2025-03-10",
+      "venue": "[TODO event] (sample entry)",
+      "type": "talk",
+      "summary": "Placeholder entry for a talk or slides.",
+      "pdf": "",
+      "code": "",
+      "doi": "",
+      "sample": true
+    }
+  ]
+}

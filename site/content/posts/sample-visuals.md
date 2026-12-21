@@ -8,6 +8,14 @@ tags:
 
 [TODO] This post shows each visual template with **sample data**. To use one in a post, add a `viz` code block with the name of a JSON file from `site/content/viz/`.
 
+## Benchmark scatter chart
+
+Scores over time or against compute, with a leaderboard tab, filters and downloads. The points come from a CSV file you can replace.
+
+```viz
+sample-scatter.json
+```
+
 ## Bar chart
 
 ```viz
