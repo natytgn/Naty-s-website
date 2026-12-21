@@ -931,3 +931,41 @@ body {
 }
 @keyframes err-blink { 50% { opacity: 0; } }
 @keyframes err-wobble { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+
+/* ---------- Timeline walker (About page) ---------- */
+@layer components {
+  .tl-scroll { position: relative; }
+  .tl-walker {
+    position: absolute; left: 0; top: 0; z-index: 2; width: 2.4rem; height: 3.6rem; pointer-events: none;
+    transform: translate(var(--tw-x, 0px), var(--tw-y, 0px));
+  }
+  .tl-walker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .tw-limb { stroke: var(--color-ink); stroke-width: 3.5; stroke-linecap: round; }
+  .tw-shirt { fill: var(--color-pink); stroke: var(--color-ink); stroke-width: 2.5; }
+  .tw-head { fill: var(--color-yellow); stroke: var(--color-ink); stroke-width: 2.5; }
+  .tw-shadow { fill: var(--color-ink); opacity: 0.18; }
+  .tw-arm-a, .tw-arm-b { transform-origin: 16px 18px; }
+  .tw-leg-a, .tw-leg-b { transform-origin: 16px 29px; }
+  .tw-arm-a, .tw-leg-b { rotate: 22deg; }
+  .tw-arm-b, .tw-leg-a { rotate: -22deg; }
+  .tw-arm-b, .tw-leg-b { opacity: 0.6; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tl-walker { animation: tw-walk var(--tw-time, 12s) linear infinite; }
+    .tl-walker.is-vertical { animation-name: tw-walk-down; }
+    .tw-arm-a, .tw-leg-b { animation: tw-swing 0.6s ease-in-out infinite alternate; }
+    .tw-arm-b, .tw-leg-a { animation: tw-swing 0.6s ease-in-out infinite alternate-reverse; }
+    .tw-body { animation: tw-bob 0.3s ease-in-out infinite alternate; }
+  }
+}
+@keyframes tw-swing { from { rotate: 24deg; } to { rotate: -24deg; } }
+@keyframes tw-bob { from { translate: 0 0; } to { translate: 0 -1px; } }
+@keyframes tw-walk {
+  0% { transform: translate(var(--tw-x), var(--tw-y)) scaleX(1); }
+  49.9% { transform: translate(calc(var(--tw-x) + var(--tw-dx)), var(--tw-y)) scaleX(1); }
+  50% { transform: translate(calc(var(--tw-x) + var(--tw-dx)), var(--tw-y)) scaleX(-1); }
+  100% { transform: translate(var(--tw-x), var(--tw-y)) scaleX(-1); }
+}
+@keyframes tw-walk-down {
+  0%, 100% { transform: translate(var(--tw-x), var(--tw-y)); }
+  50% { transform: translate(var(--tw-x), calc(var(--tw-y) + var(--tw-dy))); }
+}

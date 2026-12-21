@@ -1,5 +1,6 @@
 {
   "style": "cards",
+  "walker": "here",
   "items": [
     {
       "year": "[TODO year]",
@@ -8,7 +9,8 @@
       "org": "[TODO university]",
       "summary": "Degree I'm planning to start.",
       "details": "[TODO] What you plan to study and when.",
-      "planned": true
+      "planned": true,
+      "here": false
     },
     {
       "year": "[TODO year]",
@@ -17,7 +19,8 @@
       "org": "Personal project",
       "summary": "Building evaluations with Inspect AI (in progress).",
       "details": "[TODO] What the evals measure and what you've learned so far.",
-      "planned": false
+      "planned": false,
+      "here": true
     },
     {
       "year": "[TODO year]",
@@ -26,7 +29,8 @@
       "org": "CompTIA",
       "summary": "Cybersecurity analyst certification.",
       "details": "",
-      "planned": false
+      "planned": false,
+      "here": false
     },
     {
       "year": "[TODO year]",
@@ -35,7 +39,8 @@
       "org": "Google",
       "summary": "Professional certificate in cybersecurity.",
       "details": "",
-      "planned": false
+      "planned": false,
+      "here": false
     },
     {
       "year": "[TODO year]",
@@ -44,7 +49,8 @@
       "org": "A city library system",
       "summary": "A thin client network of 130 machines across 5 sub-city libraries.",
       "details": "[TODO] Your role and what you delivered.",
-      "planned": false
+      "planned": false,
+      "here": false
     },
     {
       "year": "[TODO year]",
@@ -53,7 +59,8 @@
       "org": "[TODO organisation]",
       "summary": "[TODO] One line on the role.",
       "details": "[TODO] Responsibilities and results (real, confirmed numbers only).",
-      "planned": false
+      "planned": false,
+      "here": false
     }
   ]
 }

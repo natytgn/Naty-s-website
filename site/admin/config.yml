@@ -559,12 +559,13 @@ collections:
         file: site/content/timeline.json
         fields:
           - { name: style, label: Timeline style, widget: select, default: cards, options: [{ label: "Cards: numbered cards with dashed arrows and type icons", value: cards }, { label: "Track: year tags, a numbered track, and taped notes", value: track }], hint: "Works with every theme, in light and dark. Preview any style with ?try-timeline=track on the About page." }
+          - { name: walker, label: Walking figure, widget: select, default: here, options: [{ label: "Stay on the card marked below", value: here }, { label: "Walk along the whole timeline", value: stroll }, { label: Hidden, value: off }], hint: "A small animated figure. With 'Stay on the card', tick 'Walking figure stays here' on one item; if none is ticked, it walks along the whole timeline." }
           - name: items
             label: Timeline items
             label_singular: Item
             widget: list
             summary: "{{fields.year}} · {{fields.title}}"
-            hint: "Newest first. Drag to reorder. A year marker appears whenever the year changes."
+            hint: "Shown left to right in this order. Drag to reorder."
             fields:
               - { name: year, label: "Year (e.g. 2024 or 2022–2024)", widget: string }
               - { name: type, label: Type, widget: select, options: [{ label: Work, value: work }, { label: Project, value: project }, { label: Certification, value: certification }, { label: Education, value: education }] }
@@ -573,6 +574,7 @@ collections:
               - { name: summary, label: Short summary, widget: string, required: false }
               - { name: details, label: Details (shown when the card is opened), widget: text, required: false }
               - { name: planned, label: "Planned (not started yet)", widget: boolean, default: false, hint: "Shows a 'Planned' label and a dashed card." }
+              - { name: here, label: Walking figure stays here, widget: boolean, default: false, required: false, hint: "Tick one item, e.g. what you're doing now. If several are ticked, the first one wins." }
 
       - name: cv
         label: CV
