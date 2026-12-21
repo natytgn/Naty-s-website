@@ -3,3 +3,7 @@ node_modules/
 .env
 screenshots/
 publish/
+
+# Docs are kept locally only, not in the repo
+README.md
+GUIDELINES.md
