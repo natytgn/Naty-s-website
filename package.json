@@ -6,7 +6,7 @@
   "scripts": {
     "css": "tailwindcss -i styles/input.css -o site/assets/css/style.css --minify",
     "css:watch": "tailwindcss -i styles/input.css -o site/assets/css/style.css --watch",
-    "serve": "python -m http.server 8000 --directory site",
+    "serve": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
     "icons": "node scripts/icons.mjs",
     "cv:pdf": "node scripts/cv-pdf.mjs",

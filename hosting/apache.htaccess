@@ -17,7 +17,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 
-# Always check for a new service worker (offline page).
-<Files "sw.js">
+# Always check for a new service worker (offline page), and for new pages, scripts,
+# styles and content, so after an update nobody gets an old script with new content.
+# Unchanged files are still not downloaded again (the server answers "not modified").
+<FilesMatch "\.(html|js|mjs|css|json|md)$">
   Header set Cache-Control "no-cache"
-</Files>
+</FilesMatch>

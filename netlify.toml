@@ -37,3 +37,14 @@
   for = "/content/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Scripts and styles too, so a new script never meets old content or the other way round.
+[[headers]]
+  for = "/assets/js/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/assets/css/*"
+  [headers.values]
+    Cache-Control = "no-cache"
