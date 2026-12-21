@@ -222,6 +222,10 @@ To try a theme before switching, add `?try-theme=comic` (or `pop`, `pastel`, `co
 
 Comic uses thick outlines, halftone dots, speech-bubble cards and the Bangers heading font; body text stays in Work Sans, and reading pages (posts, projects, CV) skip the dots. Theme colours are in `styles/input.css` (`[data-theme="comic"]`, `[data-theme="comic"][data-mode="dark"]` and so on). Text meets WCAG AA contrast and chart colours stay at 3:1 or more in all eight combinations. Re-check if you change them.
 
+### Blueprint grid background
+
+Every page has a faint blueprint grid behind it (fine lines every 24px, stronger ones every 120px), mixed from the theme's blue and text colour so it matches each theme in light and dark. Posts, project pages and the CV use a lighter grid; Comic layers it under its halftone dots; printing leaves it out. To change it, edit `--grid-minor`, `--grid-major` and `--grid-size` near the top of `styles/input.css`, then `npm run css`.
+
 ## Decorations, icons and placeholders
 
 In the CMS under **Site settings → Decorations and placeholders** you can:

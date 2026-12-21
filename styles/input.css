@@ -60,7 +60,27 @@
 }
 
 /* ---------- Base ---------- */
+/* Blueprint grid behind every page: fine lines every 24px, stronger ones every 120px.
+   Mixed from each theme's blue and ink, so it follows the theme in light and dark. */
+body {
+  --grid-tint: color-mix(in srgb, var(--color-blue) 55%, var(--color-ink));
+  --grid-minor: color-mix(in srgb, var(--grid-tint) 7%, transparent);
+  --grid-major: color-mix(in srgb, var(--grid-tint) 13%, transparent);
+  --grid-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  --grid-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+/* Reading pages (posts, projects, CV) get a lighter grid so long text stays calm. */
+[data-page="post"], [data-page="project"], [data-page="cv"] {
+  --grid-minor: color-mix(in srgb, var(--grid-tint) 4%, transparent);
+  --grid-major: color-mix(in srgb, var(--grid-tint) 8%, transparent);
+}
 @layer base {
+  body { background-image: var(--grid-image); background-size: var(--grid-size); background-position: -1px -1px; }
+
   html {
     background: var(--color-bg);
     color: var(--color-ink);
@@ -256,6 +276,7 @@
 /* ---------- Print ---------- */
 @media print {
   html { background: #fff; font-size: 11pt; }
+  body { background-image: none !important; }
   .no-print, #site-header, #site-footer, .skip-link, .float-actions, dialog { display: none !important; }
   .card { box-shadow: none; }
   a { text-decoration: none; }
@@ -495,8 +516,8 @@
   --color-c1: #6f8cf2; --color-c2: #e76624; --color-c3: #1fae9c;
 }
 [data-theme="comic"] body:not([data-page="post"]):not([data-page="project"]):not([data-page="cv"]) {
-  background-image: radial-gradient(var(--color-dot) 1.4px, transparent 1.9px);
-  background-size: 14px 14px;
+  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px), radial-gradient(var(--color-dot) 1.4px, transparent 1.9px);
+  background-size: 112px 112px, 112px 112px, 14px 14px;
 }
 [data-theme="comic"] :is(h1, h2, h3, .text-h1, .text-h2, .text-h3, .viz-title) {
   font-family: var(--font-heading); font-weight: 400; letter-spacing: 0.03em; line-height: 1.05;
