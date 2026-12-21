@@ -1,8 +1,33 @@
 # Natnael's portfolio
 
-A small static site in plain HTML, CSS and JavaScript: home, projects, blog, CV and about.
+A small static site in plain HTML, CSS and JavaScript: home, projects, blog, gallery, publications, CV and about.
 Text lives in JSON files, blog posts in Markdown, and the pages load them with JavaScript.
-There is no build step for the site itself. [Sveltia CMS](https://sveltiacms.app/) at `/admin/` edits the content.
+[Sveltia CMS](https://sveltiacms.app/) at `/admin/` edits the content. The only step at publish time is a small Node script (built-in modules only) that leaves drafts out and writes the website details into each page.
+
+**New here?** Read **[GUIDELINES.md](GUIDELINES.md)** first: the everyday workflow, content rules, how to add charts, and the pre-publish security checklist. This README is the reference: where things are and how each feature works.
+
+**Quick start**
+
+```bash
+python -m http.server 8000 --directory site   # then open http://localhost:8000 and /admin/
+npm install                                   # once, only for the tools below
+npm run check                                 # content check before you push
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Checks content: missing files, broken artifact links, drafts in posts, [TODO] count |
+| `npm run css` | Rebuilds `site/assets/css/style.css` after design changes |
+| `npm run icons` | Refreshes the Lucide icons and the UI icon sprite |
+| `npm run cv:pdf` | Makes `site/cv.pdf` from the CV page (needs Playwright once) |
+| `npm run publish-folder` | Makes `publish/` (site without drafts, with website details) for shared hosting |
+
+## Contents
+
+- [What gets published](#what-gets-published) · [Run it on your computer](#run-it-on-your-computer) · [Edit locally, then push once](#edit-locally-then-push-once-saves-netlify-credits) · [Signing in to the CMS](#signing-in-to-the-cms-on-the-live-site)
+- Content: [posts](#add-a-blog-post) · [projects](#add-a-project) · [charts (artifacts)](#charts-and-interactive-figures-artifacts) · [career timeline](#career-timeline) · [CV](#the-cv-page) · [gallery](#gallery--artifacts) · [publications](#publications)
+- Site: [website details](#website-details-titles-description-favicon-link-previews) · [404 and offline](#404-and-offline-pages) · [themes and dark mode](#colour-themes-and-dark-mode) · [decorations](#decorations-icons-and-placeholders) · [feedback](#feedback-button) · [pictures](#pictures)
+- Running it: [design changes](#changing-the-design) · [hosting](#hosting) · [security](#security-notes) · [updating Sveltia](#updating-sveltia-cms) · [credits](#credits)
 
 ## What gets published
 
@@ -26,18 +51,22 @@ site/                     ← the website (this folder is what Netlify or your h
     posts/<id>.md         one Markdown file per post
   assets/
     css/style.css         compiled styles (don't edit; see "Changing the design")
-    js/                   page scripts; js/vendor/markdown-it (the Markdown library)
+    js/                   page scripts; meta.js (website details), viz.js + artifact-templates.js (charts),
+                          js/vendor/markdown-it (the Markdown library)
     fonts/                Work Sans 400 + 800, Bangers (Comic headings)
     icons/lucide/         Lucide icons for the CMS icon picker
-    img/                  stickers.svg (site artwork), icons.svg (Bootstrap Icons subset), favicon
+    img/                  stickers.svg (site artwork), icons.svg (UI icons from Lucide + 3 brand logos), favicon
     uploads/              pictures uploaded through the CMS
   admin/                  Sveltia CMS (self-hosted copy, version in admin/SVELTIA_VERSION)
     config.yml            what the CMS can edit
+    cms.js, artifacts.js  custom CMS fields: icon picker, data table, artifact preview, Insert → Artifact
+  artifact-frame.html     sandbox that runs custom-code artifacts
 styles/input.css          source for style.css (Tailwind)
 scripts/check.mjs         content check before you push
+scripts/publish-filter.mjs  publish step: leaves drafts out, writes website details into each page
 scripts/cv-pdf.mjs        makes site/cv.pdf from the CV page (npm run cv:pdf)
 scripts/icons.mjs         copies Lucide icons into site/assets/icons (npm run icons)
-netlify.toml              Netlify settings: publish "site", no build, security headers
+netlify.toml              Netlify settings: publish "site", run the publish step, security headers
 hosting/apache.htaccess   security headers for shared hosting
 ```
 
@@ -293,9 +322,13 @@ Commit the updated `site/assets/css/style.css`. Hosting never runs this. It's on
 
 ## Security notes
 
+See **GUIDELINES.md → Before you publish** for the full checklist.
+
 - Every page has a strict Content Security Policy: scripts, styles, fonts and images load from this site only. Netlify adds `frame-ancestors 'self'` (only this site can frame its pages, needed for custom code artifacts), `nosniff`, HSTS and a referrer policy (`netlify.toml`).
 - All content is escaped before it's shown, links are limited to `http(s)`, `mailto` and site paths, and Markdown is rendered with raw HTML switched off.
 - `/admin/` has its own looser policy, because the CMS must reach the GitHub API and load its icon font. It is `noindex`, and is useless without a token for this repo.
+- Custom-code artifacts run in a sandboxed frame without same-origin access: no cookies, storage (where the CMS keeps its token), page or network.
+- The service worker (`sw.js`) caches only the offline page and its files, never content, and ignores `/admin/`.
 
 ## Updating Sveltia CMS
 
@@ -310,5 +343,5 @@ tar xzf sveltia-cms-*.tgz
 
 ## Credits
 
-Work Sans and Bangers (SIL Open Font License), markdown-it (MIT), Bootstrap Icons (MIT), Lucide (ISC), Immutable.js (MIT), Sveltia CMS (MIT). The sticker artwork and sample images are original to this site.
+Work Sans and Bangers (SIL Open Font License), markdown-it (MIT), Lucide (ISC), Bootstrap Icons (MIT, the three brand logos), Immutable.js (MIT), Sveltia CMS (MIT). The sticker artwork and sample images are original to this site.
 If you use stock images (for example from Freepik), check the licence: many free licences require a visible credit.
