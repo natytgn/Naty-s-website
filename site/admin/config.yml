@@ -498,6 +498,7 @@ collections:
         label: Career timeline (About page)
         file: site/content/timeline.json
         fields:
+          - { name: style, label: Timeline style, widget: select, default: cards, options: [{ label: "Cards: numbered cards with dashed arrows and type icons", value: cards }, { label: "Track: year tags, a numbered track, and taped notes", value: track }], hint: "Works with every theme, in light and dark. Preview any style with ?try-timeline=track on the About page." }
           - name: items
             label: Timeline items
             label_singular: Item

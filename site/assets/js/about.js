@@ -34,8 +34,11 @@ async function timeline() {
   const list = document.getElementById('timeline-list');
   if (!list) return;
   let items = [];
+  let style = 'cards';
   try {
-    items = (await loadJSON('content/timeline.json')).items ?? [];
+    const data = await loadJSON('content/timeline.json');
+    items = data.items ?? [];
+    style = data.style;
   } catch {
     list.closest('section')?.remove();
     return;
@@ -44,6 +47,11 @@ async function timeline() {
     list.closest('section')?.remove();
     return;
   }
+  // Style chosen in the CMS; ?try-timeline=track previews another one without saving.
+  const STYLES = ['cards', 'track'];
+  const trial = new URLSearchParams(location.search).get('try-timeline');
+  style = STYLES.includes(trial) ? trial : STYLES.includes(style) ? style : 'cards';
+  list.classList.add(`tl--${style}`);
   const accents = ['blue', 'teal', 'yellow', 'pink'];
   list.innerHTML = items
     .map((it, i) => {
@@ -53,7 +61,8 @@ async function timeline() {
       const body = it.details ? paragraphs(it.details) : '';
       return `
         <li class="tl-item tl-${accents[i % accents.length]}${planned ? ' is-planned' : ''}">
-          <span class="tl-num" aria-hidden="true">${i + 1}</span>
+          ${year ? `<span class="tl-tag" aria-hidden="true"><span>${t(year)}</span></span>` : ''}
+          <span class="tl-rail" aria-hidden="true"><span class="tl-num">${i + 1}</span></span>
           <div class="tl-card">
             ${year ? `<p class="tl-year">${t(year)}</p>` : ''}
             <h3 class="tl-title">${t(it.title)}</h3>
