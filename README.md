@@ -178,7 +178,7 @@ Visitors can switch tabs, hide groups, search, narrow the dates, switch to a log
 
 ## Career timeline
 
-The bottom of the About page shows a timeline with year markers and cards by type (work, project, certification, education). Cards with details expand when selected. Mark future items **Planned** and they get a dashed outline and a "Planned" label. Edit it in the CMS under **Site settings → Career timeline (About page)**.
+The bottom of the About page shows the timeline as numbered coloured cards in a row, joined by dashed arrows, each with its year, title, type, a short line and a large icon for its type (work, project, certification, education). The order is the order in the CMS, and **More** opens the details. With more cards than fit, the row scrolls sideways; on phones the cards stack. Mark future items **Planned** and they get a dashed outline and a "Planned" label. Edit it in the CMS under **Site settings → Career timeline (About page)**.
 
 ## The CV page
 

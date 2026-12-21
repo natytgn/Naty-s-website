@@ -44,30 +44,25 @@ async function timeline() {
     list.closest('section')?.remove();
     return;
   }
-  let lastYear = null;
+  const accents = ['blue', 'teal', 'yellow', 'pink'];
   list.innerHTML = items
     .map((it, i) => {
       const type = TL_TYPES[it.type] ? it.type : 'other';
       const year = String(it.year ?? '').trim();
-      const marker = year && year !== lastYear ? `<li class="tl-year" aria-hidden="true"><span>${t(year)}</span></li>` : '';
-      lastYear = year;
       const planned = it.planned === true;
-      const head = `
-        <span class="tl-icon" aria-hidden="true">${icon(`tl-${type}`)}</span>
-        <span class="tl-head">
-          <span class="tl-meta"><span class="eyebrow">${esc(TL_TYPES[type] ?? 'Other')}</span>${year ? `<span class="text-muted">· ${t(year)}</span>` : ''}${planned ? '<span class="pill tl-planned">Planned</span>' : ''}</span>
-          <span class="tl-title">${t(it.title)}</span>
-          ${it.org ? `<span class="text-muted">${t(it.org)}</span>` : ''}
-          ${it.summary ? `<span class="tl-summary">${t(it.summary)}</span>` : ''}
-        </span>`;
       const body = it.details ? paragraphs(it.details) : '';
-      return `${marker}
-        <li class="tl-item ${i % 2 ? 'tl-right' : 'tl-left'}${planned ? ' is-planned' : ''}">
-          ${
-            body
-              ? `<details class="card tl-card"><summary>${head}<span class="tl-more" aria-hidden="true">${icon('chevron-down')}</span></summary><div class="tl-body">${body}</div></details>`
-              : `<div class="card tl-card"><div class="tl-summary-row">${head}</div></div>`
-          }
+      return `
+        <li class="tl-item tl-${accents[i % accents.length]}${planned ? ' is-planned' : ''}">
+          <span class="tl-num" aria-hidden="true">${i + 1}</span>
+          <div class="tl-card">
+            ${year ? `<p class="tl-year">${t(year)}</p>` : ''}
+            <h3 class="tl-title">${t(it.title)}</h3>
+            <p class="tl-meta"><span>${esc(TL_TYPES[type] ?? 'Other')}</span>${it.org ? `<span aria-hidden="true"> · </span><span>${t(it.org)}</span>` : ''}</p>
+            ${planned ? '<p><span class="tl-planned">Planned</span></p>' : ''}
+            ${it.summary ? `<p class="tl-summary">${t(it.summary)}</p>` : ''}
+            ${body ? `<details class="tl-details"><summary>More<span class="sr-only"> about ${esc(it.title ?? '')}</span>${icon('chevron-down')}</summary><div class="tl-body">${body}</div></details>` : ''}
+            <span class="tl-art" aria-hidden="true">${icon(`tl-${type}`)}</span>
+          </div>
         </li>`;
     })
     .join('');
