@@ -1,15 +1,14 @@
-// Data visualisation and interactive templates.
-// Each figure reads a small JSON file (see site/content/viz/) and renders
-// with a title, a one-line takeaway, a source note and a text alternative.
+// Artifact templates: the drawing code for charts and interactive figures.
+// The content lives in content/artifacts/<id>.json (edited in the CMS under
+// "Artifacts"); artifact-templates.js turns a file into the spec drawn here.
 //
-// Use in a blog post:            ```viz
-//                                sample-bar.json
-//                                ```
-// Use in a project or gallery:   put the file name in the "Visuals" field.
+// Put one in a blog post or project text on a line of its own:  {{artifact:my-id}}
+// (the CMS editor has an Insert → Artifact button that writes this for you).
 //
-// Types: bar, line, table, timeline, beforeafter, architecture.
+// Templates: bar, line, table, timeline, beforeafter, architecture, scatter, custom.
 
 import { loadJSON, esc, t, safeUrl } from './site.js';
+import { toSpec } from './artifact-templates.js';
 
 const KIND = {
   bar: 'Chart',
@@ -19,15 +18,18 @@ const KIND = {
   beforeafter: 'Before and after',
   architecture: 'Architecture',
   scatter: 'Benchmark',
+  custom: 'Interactive',
 };
 
-/** Turn "sample-bar.json" or "/content/viz/x.json" into a safe relative path, or ''. */
-export function vizPath(ref) {
-  const r = String(ref ?? '').trim().replace(/^\/+/, '');
-  if (/^[a-z0-9-]+\.json$/.test(r)) return `content/viz/${r}`;
-  if (/^(content\/viz|assets\/uploads)\/[A-Za-z0-9._-]+\.json$/.test(r)) return r;
-  return '';
+/**
+ * Artifact ID from any way of referring to one: "my-id", "artifact:my-id", and the
+ * older "my-id.json" or "/content/viz/my-id.json" (so existing pages keep working).
+ */
+export function artifactId(ref) {
+  const r = String(ref ?? '').trim().replace(/^artifact:/, '').replace(/^\/+/, '').replace(/^content\/(viz|artifacts)\//, '').replace(/\.json$/, '');
+  return /^[a-z0-9-]+$/.test(r) ? r : '';
 }
+export const artifactPath = (id) => `content/artifacts/${id}.json`;
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const fmt = (v, unit = '') => `${Number(v).toLocaleString('en-GB', { maximumFractionDigits: 2 })}${unit ? `${unit.startsWith('%') ? '' : ' '}${unit}` : ''}`;
@@ -272,34 +274,76 @@ export function renderSpec(spec, src = '') {
     </figure>`;
 }
 
-function hydrate(fig, spec) {
+const FRAME_URL = new URL('../../artifact-frame.html', import.meta.url).href;
+
+// Custom HTML/CSS/JS runs in a sandboxed frame: no access to this page, its storage
+// or cookies, and no network (see artifact-frame.html for its own security policy).
+function custom(spec) {
+  const h = Math.max(120, Math.min(1600, Number(spec.height) || 360));
+  return {
+    body: `<iframe class="viz-frame" src="${FRAME_URL}" sandbox="allow-scripts" title="${esc(spec.title ?? 'Interactive figure')}" loading="lazy" data-h="${h}"></iframe>`,
+    alt: spec.textAlternative ? `<details class="viz-data mt-4"><summary>Describe this figure in words</summary><p>${t(spec.textAlternative)}</p></details>` : '',
+    init(fig) {
+      const frame = fig.querySelector('.viz-frame');
+      frame.style.height = `${h}px`;
+      // The theme's colours go along as CSS variables (--ink, --bg, --card, --muted, --accent),
+      // so custom code can follow light and dark mode.
+      const colours = () => {
+        const cs = getComputedStyle(document.documentElement);
+        const v = (k) => cs.getPropertyValue(`--color-${k}`).trim();
+        return { ink: v('ink'), bg: v('bg'), card: v('card'), muted: v('muted'), accent: v('yellow'), line: v('line') };
+      };
+      const send = () => frame.contentWindow?.postMessage({ type: 'artifact', html: spec.html, css: spec.css, js: spec.js, colours: colours() }, '*');
+      frame.addEventListener('load', send);
+      document.addEventListener('themechange', () => frame.contentWindow?.postMessage({ type: 'artifact-colours', colours: colours() }, '*'));
+      addEventListener('message', (e) => {
+        if (e.source !== frame.contentWindow || e.data?.type !== 'artifact-height') return;
+        const v = Number(e.data.height);
+        if (Number.isFinite(v)) frame.style.height = `${Math.max(120, Math.min(2400, v))}px`;
+      });
+    },
+  };
+}
+RENDER.custom = custom;
+
+export function hydrate(fig, spec) {
   for (const el of fig.querySelectorAll('[data-w]')) el.style.width = `${Math.max(0, Math.min(100, Number(el.dataset.w)))}%`;
   RENDER[spec.type]?.(spec).init?.(fig);
 }
 
-/** Replace every [data-viz] placeholder inside `root` with its rendered figure. */
+/** Draws one artifact (already loaded) into `slot`. Used by the site and the CMS preview. */
+export async function renderArtifact(slot, artifact, { src = '' } = {}) {
+  const spec = toSpec(artifact);
+  if (spec.type === 'scatter') {
+    // The scatter template is bigger, so it only loads when a page uses it.
+    const mod = await import('./viz-scatter.js');
+    RENDER.scatter = mod.scatter;
+    await mod.prepareScatter(spec, src);
+  }
+  slot.innerHTML = renderSpec(spec, src);
+  hydrate(slot.querySelector('figure'), spec);
+}
+
+/** Replace every [data-viz] / [data-artifact] placeholder inside `root` with its figure. */
 export async function mountVisuals(root = document) {
-  const slots = [...root.querySelectorAll('[data-viz]')];
+  const slots = [...root.querySelectorAll('[data-viz], [data-artifact]')];
   await Promise.all(
     slots.map(async (slot) => {
-      const path = vizPath(slot.dataset.viz);
-      if (!path) {
-        slot.innerHTML = '<p class="todo">[TODO] Visual file name not recognised</p>';
+      const id = artifactId(slot.dataset.artifact ?? slot.dataset.viz);
+      if (!id) {
+        slot.innerHTML = `<p class="todo">[TODO] Not an artifact ID: ${esc(slot.dataset.artifact ?? slot.dataset.viz)}</p>`;
         return;
       }
       try {
-        const spec = await loadJSON(path);
-        if (spec?.type === 'scatter') {
-          // The scatter template is bigger, so it only loads when a page uses it.
-          const mod = await import('./viz-scatter.js');
-          RENDER.scatter = mod.scatter;
-          await mod.prepareScatter(spec, path);
+        const artifact = await loadJSON(artifactPath(id));
+        if (artifact.draft) {
+          slot.remove(); // drafts stay off the live site
+          return;
         }
-        slot.innerHTML = renderSpec(spec, path);
-        hydrate(slot.querySelector('figure'), spec);
+        await renderArtifact(slot, artifact, { src: artifactPath(id) });
       } catch (err) {
         console.error(err);
-        slot.innerHTML = `<p class="todo">[TODO] Could not load ${esc(path)}</p>`;
+        slot.innerHTML = `<p class="todo">[TODO] Artifact "${esc(id)}" could not be loaded</p>`;
       }
     }),
   );

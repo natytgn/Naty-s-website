@@ -15,14 +15,30 @@ async function json(p) {
   try { return JSON.parse(await read(p)); } catch (e) { err(`${p} is not valid JSON: ${e.message}`); return null; }
 }
 
-async function checkViz(ref, where) {
-  const r = String(ref).replace(/^\//, '');
-  const path = /^[a-z0-9-]+\.json$/.test(r) ? `content/viz/${r}` : r;
-  if (!(await exists(path))) return err(`${where}: visual not found: ${ref}`);
-  const spec = await json(path);
-  if (spec?.type === 'scatter' && typeof spec.data === 'string' && !(await exists(path.replace(/[^/]*$/, '') + spec.data))) err(`${path}: data file not found: ${spec.data}`);
-  if (spec && !['bar', 'line', 'table', 'timeline', 'beforeafter', 'architecture', 'scatter'].includes(spec.type)) err(`${path}: unknown type "${spec.type}"`);
+// Artifacts: every file in content/artifacts/ is checked with the same rules as the CMS.
+const { checkArtifact } = await import(new URL('assets/js/artifact-templates.js', SITE));
+const artifactFiles = (await readdir(new URL('content/artifacts/', SITE))).filter((f) => f.endsWith('.json'));
+const artifacts = new Map();
+for (const f of artifactFiles) {
+  const a = await json(`content/artifacts/${f}`);
+  if (!a) continue;
+  if (`${a.id}.json` !== f) err(`content/artifacts/${f}: the ID "${a.id}" should match the file name`);
+  if (artifacts.has(a.id)) err(`two artifacts share the ID "${a.id}"`);
+  artifacts.set(a.id, a);
+  for (const e of checkArtifact(a)) err(`artifact "${a.id}": ${e}`);
+  for (const key of ['beforeImage', 'afterImage']) {
+    const src = a.template?.[key];
+    if (src && !(await exists(src.replace(/^\//, '')))) err(`artifact "${a.id}": picture not found: ${src}`);
+  }
 }
+const ref = (r) => String(r ?? '').trim().replace(/^artifact:/, '').replace(/^\/+/, '').replace(/^content\/(viz|artifacts)\//, '').replace(/\.json$/, '');
+async function checkViz(r, where) {
+  const id = ref(r);
+  const a = artifacts.get(id);
+  if (!a) return err(`${where}: no artifact with the ID "${id}"`);
+  if (a.draft) warn(`${where}: artifact "${id}" is a draft, so it is hidden on the site`);
+}
+ok(`${artifacts.size} artifacts (${[...artifacts.values()].filter((a) => a.draft).length} draft, ${[...artifacts.values()].filter((a) => a.sample).length} sample)`);
 
 const site = await json('content/site.json');
 const cv = await json('content/cv.json');
@@ -60,6 +76,13 @@ for (const g of gallery) {
 }
 ok(`${gallery.length} gallery items (${gallery.filter((g) => g.sample).length} marked sample)`);
 
+const tl = (await json('content/timeline.json'))?.items ?? [];
+for (const [i, it] of tl.entries()) {
+  if (!['work', 'project', 'certification', 'education'].includes(it.type)) err(`timeline item ${i + 1} ("${it.title}"): unknown type "${it.type}"`);
+  if (!it.title) err(`timeline item ${i + 1}: missing title`);
+}
+ok(`${tl.length} timeline items (${tl.filter((x) => x.planned).length} planned)`);
+
 const pubs = (await json('content/publications.json'))?.publications ?? [];
 const pids = new Set();
 for (const p of pubs) {
@@ -76,6 +99,7 @@ if (site?.about?.photo && !site?.about?.photoAlt) warn('About photo has no descr
 for (const id of published) {
   const src = await read(`content/posts/${id}.md`).catch(() => '');
   for (const m of src.matchAll(/```viz\s*\n([^\n]+)\n```/g)) await checkViz(m[1].trim(), `post "${id}"`);
+  for (const m of src.matchAll(/^[ \t]*\{\{\s*artifact:([a-z0-9-]+)\s*\}\}[ \t]*$/gm)) await checkViz(m[1], `post "${id}"`);
 }
 
 const pdf = site?.cvPdf?.replace(/^\//, '') || 'cv.pdf';

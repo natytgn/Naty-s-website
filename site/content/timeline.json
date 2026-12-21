@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "year": "[TODO year]",
+      "type": "education",
+      "title": "[TODO degree name]",
+      "org": "[TODO university]",
+      "summary": "Degree I'm planning to start.",
+      "details": "[TODO] What you plan to study and when.",
+      "planned": true
+    },
+    {
+      "year": "[TODO year]",
+      "type": "project",
+      "title": "AI evals with Inspect AI",
+      "org": "Personal project",
+      "summary": "Building evaluations with Inspect AI (in progress).",
+      "details": "[TODO] What the evals measure and what you've learned so far.",
+      "planned": false
+    },
+    {
+      "year": "[TODO year]",
+      "type": "certification",
+      "title": "CompTIA CySA+",
+      "org": "CompTIA",
+      "summary": "Cybersecurity analyst certification.",
+      "details": "",
+      "planned": false
+    },
+    {
+      "year": "[TODO year]",
+      "type": "certification",
+      "title": "Google Cybersecurity Certificate",
+      "org": "Google",
+      "summary": "Professional certificate in cybersecurity.",
+      "details": "",
+      "planned": false
+    },
+    {
+      "year": "[TODO year]",
+      "type": "project",
+      "title": "Multi-site thin client network",
+      "org": "A city library system",
+      "summary": "A thin client network of 130 machines across 5 sub-city libraries.",
+      "details": "[TODO] Your role and what you delivered.",
+      "planned": false
+    },
+    {
+      "year": "[TODO year]",
+      "type": "work",
+      "title": "[TODO job title]",
+      "org": "[TODO organisation]",
+      "summary": "[TODO] One line on the role.",
+      "details": "[TODO] Responsibilities and results (real, confirmed numbers only).",
+      "planned": false
+    }
+  ]
+}

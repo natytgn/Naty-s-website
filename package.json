@@ -7,10 +7,12 @@
     "css": "tailwindcss -i styles/input.css -o site/assets/css/style.css --minify",
     "css:watch": "tailwindcss -i styles/input.css -o site/assets/css/style.css --watch",
     "serve": "python -m http.server 8000 --directory site",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "icons": "node scripts/icons.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
+    "lucide-static": "^1.94.0",
     "tailwindcss": "4.3.5"
   }
 }

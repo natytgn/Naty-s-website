@@ -1,0 +1,90 @@
+{
+  "id": "sample-table",
+  "title": "Sample: comparing three ways to scan a CI pipeline",
+  "description": "What each option covers out of the box.",
+  "draft": false,
+  "sample": true,
+  "source": "Illustrative comparison",
+  "note": "Sample data for layout only, not real results.",
+  "template": {
+    "type": "table",
+    "highlight": "Option B",
+    "data": [
+      {
+        "criterion": "Dependency scanning",
+        "option": "Option A",
+        "value": "yes"
+      },
+      {
+        "criterion": "Dependency scanning",
+        "option": "Option B",
+        "value": "yes"
+      },
+      {
+        "criterion": "Dependency scanning",
+        "option": "Option C",
+        "value": "yes"
+      },
+      {
+        "criterion": "Secret detection",
+        "option": "Option A",
+        "value": "no"
+      },
+      {
+        "criterion": "Secret detection",
+        "option": "Option B",
+        "value": "yes"
+      },
+      {
+        "criterion": "Secret detection",
+        "option": "Option C",
+        "value": "yes"
+      },
+      {
+        "criterion": "Container image scan",
+        "option": "Option A",
+        "value": "no"
+      },
+      {
+        "criterion": "Container image scan",
+        "option": "Option B",
+        "value": "yes"
+      },
+      {
+        "criterion": "Container image scan",
+        "option": "Option C",
+        "value": "no"
+      },
+      {
+        "criterion": "Runs on pull requests",
+        "option": "Option A",
+        "value": "yes"
+      },
+      {
+        "criterion": "Runs on pull requests",
+        "option": "Option B",
+        "value": "yes"
+      },
+      {
+        "criterion": "Runs on pull requests",
+        "option": "Option C",
+        "value": "no"
+      },
+      {
+        "criterion": "Setup time",
+        "option": "Option A",
+        "value": "Minutes"
+      },
+      {
+        "criterion": "Setup time",
+        "option": "Option B",
+        "value": "An hour"
+      },
+      {
+        "criterion": "Setup time",
+        "option": "Option C",
+        "value": "A day"
+      }
+    ]
+  }
+}

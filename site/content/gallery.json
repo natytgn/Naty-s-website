@@ -11,7 +11,7 @@
       "summary": "Scatter chart with tabs, filters, a frontier line and CSV/PNG downloads. Made-up data.",
       "image": "",
       "imageAlt": "",
-      "visual": "sample-scatter.json",
+      "visual": "sample-scatter",
       "link": "",
       "sample": true
     },
@@ -26,7 +26,7 @@
       "summary": "Clickable diagram: select a component to see what it does and how it connects.",
       "image": "",
       "imageAlt": "",
-      "visual": "sample-architecture.json",
+      "visual": "sample-architecture",
       "link": "",
       "sample": true
     },
@@ -41,7 +41,7 @@
       "summary": "Line chart comparing two prompt styles on a small eval.",
       "image": "",
       "imageAlt": "",
-      "visual": "sample-line.json",
+      "visual": "sample-line",
       "link": "",
       "sample": true
     },
@@ -56,7 +56,7 @@
       "summary": "Bar chart of scan findings, with the critical bar highlighted.",
       "image": "",
       "imageAlt": "",
-      "visual": "sample-bar.json",
+      "visual": "sample-bar",
       "link": "",
       "sample": true
     },
@@ -71,7 +71,7 @@
       "summary": "Drag the slider to compare two versions of a dashboard.",
       "image": "/assets/img/samples/after.svg",
       "imageAlt": "Sample dashboard with mostly green bars.",
-      "visual": "sample-beforeafter.json",
+      "visual": "sample-beforeafter",
       "link": "",
       "sample": true
     },
@@ -86,7 +86,7 @@
       "summary": "Comparison table of what each option covers.",
       "image": "",
       "imageAlt": "",
-      "visual": "sample-table.json",
+      "visual": "sample-table",
       "link": "",
       "sample": true
     },
@@ -101,7 +101,7 @@
       "summary": "Milestones from kickoff to handover.",
       "image": "",
       "imageAlt": "",
-      "visual": "sample-timeline.json",
+      "visual": "sample-timeline",
       "link": "",
       "sample": true
     },

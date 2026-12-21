@@ -1,0 +1,289 @@
+{
+  "id": "sample-scatter",
+  "title": "Sample: model scores on a made-up reasoning benchmark",
+  "description": "Share of tasks solved, with 90% confidence intervals. Every number here is invented to show the layout.",
+  "draft": false,
+  "sample": true,
+  "source": "Made-up numbers. Replace sample-scatter.csv with your own results.",
+  "note": "",
+  "template": {
+    "type": "scatter",
+    "metricLabel": "Score",
+    "metricUnit": "%",
+    "metricMin": 0,
+    "metricMax": 100,
+    "showTime": true,
+    "showCompute": true,
+    "showLeaderboard": true,
+    "scale": "linear",
+    "frontier": true,
+    "errorBars": true,
+    "labels": true,
+    "points": [
+      {
+        "name": "Model A",
+        "org": "Lab 1",
+        "category": "open",
+        "date": "2023-01-05",
+        "compute": 1.57e+22,
+        "score": 12.3,
+        "low": 9.2,
+        "high": 15.4
+      },
+      {
+        "name": "Model B",
+        "org": "Lab 2",
+        "category": "preview",
+        "date": "2023-02-19",
+        "compute": 1.03e+22,
+        "score": 19.1,
+        "low": 17.3,
+        "high": 20.9
+      },
+      {
+        "name": "Model C",
+        "org": "Lab 3",
+        "category": "preview",
+        "date": "2023-04-03",
+        "compute": 2.26e+22,
+        "score": 23.0,
+        "low": 19.0,
+        "high": 27.0
+      },
+      {
+        "name": "Model D",
+        "org": "Lab 4",
+        "category": "preview",
+        "date": "2023-06-08",
+        "compute": 7.95e+22,
+        "score": 31.8,
+        "low": 28.6,
+        "high": 35.0
+      },
+      {
+        "name": "Model E",
+        "org": "Lab 1",
+        "category": "open",
+        "date": "2023-08-02",
+        "compute": 2.53e+23,
+        "score": 23.2,
+        "low": 21.3,
+        "high": 25.1
+      },
+      {
+        "name": "Model F",
+        "org": "Lab 2",
+        "category": "preview",
+        "date": "2023-10-05",
+        "compute": 1.33e+23,
+        "score": 25.0,
+        "low": 21.1,
+        "high": 28.9
+      },
+      {
+        "name": "Model G",
+        "org": "Lab 3",
+        "category": "preview",
+        "date": "2023-12-04",
+        "compute": 2.09e+23,
+        "score": 25.1,
+        "low": 23.3,
+        "high": 26.9
+      },
+      {
+        "name": "Model H",
+        "org": "Lab 4",
+        "category": "open",
+        "date": "2024-02-19",
+        "compute": 9.02e+22,
+        "score": 28.0,
+        "low": 24.9,
+        "high": 31.1
+      },
+      {
+        "name": "Model I",
+        "org": "Lab 1",
+        "category": "api",
+        "date": "2024-04-15",
+        "compute": 4.34e+23,
+        "score": 32.6,
+        "low": 30.4,
+        "high": 34.8
+      },
+      {
+        "name": "Model J",
+        "org": "Lab 2",
+        "category": "open",
+        "date": "2024-05-23",
+        "compute": 9.74e+23,
+        "score": 34.9,
+        "low": 31.8,
+        "high": 38.0
+      },
+      {
+        "name": "Model K",
+        "org": "Lab 3",
+        "category": "preview",
+        "date": "2024-07-24",
+        "compute": 6.52e+23,
+        "score": 48.4,
+        "low": 46.5,
+        "high": 50.3
+      },
+      {
+        "name": "Model L",
+        "org": "Lab 4",
+        "category": "open",
+        "date": "2024-09-06",
+        "compute": 1.9e+24,
+        "score": 47.4,
+        "low": 44.6,
+        "high": 50.2
+      },
+      {
+        "name": "Model M",
+        "org": "Lab 1",
+        "category": "api",
+        "date": "2024-11-25",
+        "compute": 1.72e+24,
+        "score": 46.5,
+        "low": 43.9,
+        "high": 49.1
+      },
+      {
+        "name": "Model N",
+        "org": "Lab 2",
+        "category": "open",
+        "date": "2025-01-19",
+        "compute": 4.28e+24,
+        "score": 54.0,
+        "low": 49.7,
+        "high": 58.3
+      },
+      {
+        "name": "Model O",
+        "org": "Lab 3",
+        "category": "open",
+        "date": "2025-03-23",
+        "compute": 4.52e+24,
+        "score": 56.4,
+        "low": 54.0,
+        "high": 58.8
+      },
+      {
+        "name": "Model P",
+        "org": "Lab 4",
+        "category": "preview",
+        "date": "2025-05-10",
+        "compute": 7.32e+24,
+        "score": 58.4,
+        "low": 54.1,
+        "high": 62.7
+      },
+      {
+        "name": "Model Q",
+        "org": "Lab 1",
+        "category": "api",
+        "date": "2025-07-06",
+        "compute": 8.23e+24,
+        "score": 57.6,
+        "low": 53.8,
+        "high": 61.4
+      },
+      {
+        "name": "Model R",
+        "org": "Lab 2",
+        "category": "api",
+        "date": "2025-08-24",
+        "compute": 5.11e+24,
+        "score": 73.7,
+        "low": 70.7,
+        "high": 76.7
+      },
+      {
+        "name": "Model S",
+        "org": "Lab 3",
+        "category": "api",
+        "date": "2025-10-15",
+        "compute": 1.04e+25,
+        "score": 75.9,
+        "low": 71.9,
+        "high": 79.9
+      },
+      {
+        "name": "Model T",
+        "org": "Lab 4",
+        "category": "api",
+        "date": "2025-12-23",
+        "compute": 1.55e+25,
+        "score": 75.3,
+        "low": 72.7,
+        "high": 77.9
+      },
+      {
+        "name": "Model U",
+        "org": "Lab 1",
+        "category": "open",
+        "date": "2026-02-05",
+        "compute": 1.03e+25,
+        "score": 66.5,
+        "low": 64.3,
+        "high": 68.7
+      },
+      {
+        "name": "Model V",
+        "org": "Lab 2",
+        "category": "api",
+        "date": "2026-04-27",
+        "compute": 4.74e+25,
+        "score": 72.9,
+        "low": 71.0,
+        "high": 74.8
+      },
+      {
+        "name": "Model W",
+        "org": "Lab 3",
+        "category": "open",
+        "date": "2026-06-20",
+        "compute": 6.45e+25,
+        "score": 76.4,
+        "low": 73.4,
+        "high": 79.4
+      },
+      {
+        "name": "Model X",
+        "org": "Lab 4",
+        "category": "preview",
+        "date": "2026-08-15",
+        "compute": 1.99e+26,
+        "score": 83.1,
+        "low": 80.4,
+        "high": 85.8
+      }
+    ],
+    "categories": [
+      {
+        "id": "open",
+        "label": "Open weights"
+      },
+      {
+        "id": "api",
+        "label": "API only"
+      },
+      {
+        "id": "preview",
+        "label": "Research preview"
+      }
+    ],
+    "references": [
+      {
+        "label": "Sample human baseline",
+        "value": 85
+      },
+      {
+        "label": "Random guessing",
+        "value": 25
+      }
+    ]
+  }
+}

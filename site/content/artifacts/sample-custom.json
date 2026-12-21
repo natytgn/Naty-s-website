@@ -1,0 +1,17 @@
+{
+  "id": "sample-custom",
+  "title": "Sample: a custom interactive (password length vs guessing time)",
+  "description": "A one-off figure made with plain HTML, CSS and JavaScript. Move the slider.",
+  "draft": false,
+  "sample": true,
+  "source": "Made-up guessing speed, for layout only.",
+  "note": "",
+  "template": {
+    "type": "custom",
+    "height": 220,
+    "textAlternative": "A slider sets a password length from 6 to 20 characters; the text shows a made-up time to guess it, growing from seconds to centuries.",
+    "html": "<div class=\"box\">\n  <label for=\"len\">Password length: <output id=\"out\">10</output> characters</label>\n  <input id=\"len\" type=\"range\" min=\"6\" max=\"20\" value=\"10\">\n  <p class=\"big\" id=\"time\"></p>\n  <p class=\"small\">Sample numbers: assumes 10 billion guesses a second over 62 possible characters.</p>\n</div>",
+    "css": ".box { padding: 16px; display: grid; gap: 10px; }\nlabel { font-weight: 800; }\ninput { width: 100%; accent-color: var(--ink); }\n.big { font-size: 28px; font-weight: 800; margin: 0; }\n.small { font-size: 13px; opacity: .75; margin: 0; }",
+    "js": "const len = document.getElementById('len');\nconst out = document.getElementById('out');\nconst time = document.getElementById('time');\nfunction human(s) {\n  const units = [['century', 'centuries', 3.15e9], ['year', 'years', 3.15e7], ['day', 'days', 86400], ['hour', 'hours', 3600], ['minute', 'minutes', 60], ['second', 'seconds', 1]];\n  for (const [one, many, size] of units) if (s >= size) { const n = Math.round(s / size); return n.toLocaleString() + ' ' + (n === 1 ? one : many); }\n  return 'under a second';\n}\nfunction update() {\n  out.textContent = len.value;\n  time.textContent = 'About ' + human(Math.pow(62, Number(len.value)) / 2 / 1e10) + ' to guess';\n}\nlen.addEventListener('input', update);\nupdate();"
+  }
+}

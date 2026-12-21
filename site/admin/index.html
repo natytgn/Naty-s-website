@@ -11,12 +11,17 @@
     its icon/UI fonts from jsDelivr. Third-party scripts (e.g. from unpkg.com) are
     blocked on purpose; the CMS works without them.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data: https://avatars.githubusercontent.com https://raw.githubusercontent.com; media-src blob:; frame-src blob:; manifest-src blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://www.githubstatus.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FaJE1WR/kd4w0rZ7GggammjiX8wkbypaVkIIqTiiHug='; style-src 'self' 'unsafe-inline' blob:; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data: https://avatars.githubusercontent.com https://raw.githubusercontent.com; media-src blob:; frame-src 'self' blob:; manifest-src blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://www.githubstatus.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Content manager</title>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <!-- Load site styles in the preview pane: see admin/preview.js -->
+  <!-- Sveltia loads Immutable.js (needed for custom previews) from unpkg.com; this map
+       points it at our own copy instead. If you change the line below, update the
+       sha256 hash in the policy above (or the map is blocked). -->
+  <script type="importmap">{"imports":{"https://unpkg.com/immutable@5.2.1/dist/immutable.es.js":"./vendor/immutable.es.js"}}</script>
   <script src="sveltia-cms.js"></script>
-  <script src="preview.js"></script>
+  <!-- Site-specific fields and previews -->
+  <script src="cms.js"></script>
+  <script type="module" src="artifacts.js"></script>
 </head>
 <body></body>
 </html>

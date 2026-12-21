@@ -1,0 +1,42 @@
+{
+  "id": "sample-bar",
+  "title": "Sample: open findings by severity after one sprint",
+  "description": "Number of open findings from a dependency and code scan, by severity.",
+  "draft": false,
+  "sample": true,
+  "source": "Made-up numbers",
+  "note": "Sample data for layout only, not real results.",
+  "template": {
+    "type": "bar",
+    "unit": "",
+    "labelHeading": "Severity",
+    "valueHeading": "Open findings",
+    "data": [
+      {
+        "label": "Critical",
+        "value": 2,
+        "highlight": true
+      },
+      {
+        "label": "High",
+        "value": 7,
+        "highlight": false
+      },
+      {
+        "label": "Medium",
+        "value": 15,
+        "highlight": false
+      },
+      {
+        "label": "Low",
+        "value": 24,
+        "highlight": false
+      },
+      {
+        "label": "Info",
+        "value": 31,
+        "highlight": false
+      }
+    ]
+  }
+}

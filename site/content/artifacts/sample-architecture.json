@@ -1,0 +1,102 @@
+{
+  "id": "sample-architecture",
+  "title": "Sample: a web app with security controls",
+  "description": "Select a component to see what it does.",
+  "draft": false,
+  "sample": true,
+  "source": "Illustrative diagram",
+  "note": "Sample data for layout only, not real results.",
+  "template": {
+    "type": "architecture",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Browser",
+        "kind": "user",
+        "x": 110,
+        "y": 70,
+        "detail": "People use the app over HTTPS."
+      },
+      {
+        "id": "waf",
+        "label": "Firewall / CDN",
+        "kind": "security",
+        "x": 400,
+        "y": 70,
+        "detail": "Filters malicious traffic and terminates TLS."
+      },
+      {
+        "id": "app",
+        "label": "Web app",
+        "kind": "app",
+        "x": 400,
+        "y": 220,
+        "detail": "Serves pages and the API. Validates all input."
+      },
+      {
+        "id": "auth",
+        "label": "Identity provider",
+        "kind": "external",
+        "x": 690,
+        "y": 220,
+        "detail": "Handles sign-in and multi-factor authentication."
+      },
+      {
+        "id": "db",
+        "label": "Database",
+        "kind": "data",
+        "x": 400,
+        "y": 370,
+        "detail": "Stores data, encrypted at rest. Only the app can reach it."
+      },
+      {
+        "id": "ci",
+        "label": "CI pipeline",
+        "kind": "edge",
+        "x": 110,
+        "y": 220,
+        "detail": "Builds, tests and scans every change before it ships."
+      },
+      {
+        "id": "logs",
+        "label": "Logging & alerts",
+        "kind": "security",
+        "x": 690,
+        "y": 370,
+        "detail": "Collects logs and alerts on suspicious activity."
+      }
+    ],
+    "edges": [
+      {
+        "from": "user",
+        "to": "waf",
+        "label": "HTTPS"
+      },
+      {
+        "from": "waf",
+        "to": "app",
+        "label": ""
+      },
+      {
+        "from": "app",
+        "to": "auth",
+        "label": "OIDC"
+      },
+      {
+        "from": "app",
+        "to": "db",
+        "label": "TLS"
+      },
+      {
+        "from": "ci",
+        "to": "app",
+        "label": "deploy"
+      },
+      {
+        "from": "app",
+        "to": "logs",
+        "label": ""
+      }
+    ]
+  }
+}

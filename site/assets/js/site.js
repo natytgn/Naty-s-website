@@ -64,8 +64,37 @@ export function idFromUrl() {
 export const icon = (name, cls = '') =>
   `<svg class="icon ${cls}" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#${name}"></use></svg>`;
 
-export const sticker = (name, cls = '') =>
-  `<svg class="sticker ${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#${name}"></use></svg>`;
+// ---------- Decorative icons and placeholders (content/decor.json, edited in the CMS) ----------
+let DECOR = { placeholders: {}, icons: {} };
+const LUCIDE_NAME = /^[a-z0-9-]{1,60}$/;
+/** false when the CMS switched this placeholder off ('photos', 'projectCovers', 'galleryThumbs'). */
+export const placeholderOn = (key) => DECOR.placeholders?.[key] !== false;
+
+// A Lucide icon drawn as a round sticker, so it sits in the same spots as the artwork.
+const lucideBadge = (icon, cls, key) =>
+  `<svg class="sticker sticker-lucide ${cls}" data-decor="${esc(key)}" data-done="1" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="44" class="badge-bg"/><svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" class="badge-icon"><use href="assets/icons/lucide/${icon}.svg#i"></use></svg></svg>`;
+
+/** Site artwork from stickers.svg. With a key, the CMS can hide it or swap in a Lucide icon. */
+export function sticker(name, cls = '', key = '') {
+  const cfg = key ? DECOR.icons?.[key] : null;
+  if (cfg?.show === false) return '';
+  if (cfg?.icon && LUCIDE_NAME.test(cfg.icon)) return lucideBadge(cfg.icon, cls, key);
+  return `<svg class="sticker ${cls}"${key ? ` data-decor="${esc(key)}" data-done="1"` : ''} viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#${name}"></use></svg>`;
+}
+
+/** Applies the CMS settings to stickers written straight into the HTML pages. */
+export function applyDecor(root = document) {
+  for (const el of root.querySelectorAll('svg[data-decor]:not([data-done])')) {
+    const key = el.dataset.decor;
+    const cfg = DECOR.icons?.[key];
+    el.dataset.done = '1';
+    if (cfg?.show === false) el.remove();
+    else if (cfg?.icon && LUCIDE_NAME.test(cfg.icon)) {
+      const cls = [...el.classList].filter((c) => c !== 'sticker').join(' ');
+      el.outerHTML = lucideBadge(cfg.icon, cls, key);
+    }
+  }
+}
 
 export function formatDate(value) {
   const d = new Date(value);
@@ -85,12 +114,19 @@ export function statusPill(status) {
   return `<span class="pill status status-${esc(status)}">${t(label)}</span>`;
 }
 
-/** Split plain text into paragraphs on blank lines. */
+// {{artifact:my-id}} on a line of its own places an artifact (chart, figure…).
+const ARTIFACT_TAG = /^[ \t]*\{\{\s*artifact:([a-z0-9-]+)\s*\}\}[ \t]*$/gm;
+
+/** Split plain text into paragraphs on blank lines. An artifact tag becomes a placeholder. */
 export const paragraphs = (text) =>
   String(text ?? '')
+    .replace(ARTIFACT_TAG, '\n\n{{artifact:$1}}\n\n')
     .split(/\n\s*\n/)
     .filter((p) => p.trim())
-    .map((p) => `<p>${t(p.trim())}</p>`)
+    .map((p) => {
+      const m = p.trim().match(/^\{\{\s*artifact:([a-z0-9-]+)\s*\}\}$/);
+      return m ? `<div class="viz-slot" data-artifact="${m[1]}"></div>` : `<p>${t(p.trim())}</p>`;
+    })
     .join('');
 
 /** Tiny front-matter reader for blog posts (key: value, quoted strings, [a, b] lists, "- item" lists). */
@@ -195,6 +231,8 @@ export async function markdown() {
     if (/^https?:/i.test(href)) tokens[i].attrSet('rel', 'noopener noreferrer');
     return linkOpen(tokens, i, opts, env, self);
   };
+  const render = md.render.bind(md);
+  md.render = (src, env) => render(String(src ?? '').replace(ARTIFACT_TAG, '\n```viz\nartifact:$1\n```\n'), env);
   return md;
 }
 
@@ -203,41 +241,59 @@ export function setMeta({ title, description }) {
   if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description);
 }
 
-export const THEMES = [
-  ['pop', 'Pop'],
-  ['dark', 'Dark'],
-  ['pastel', 'Pastel'],
-  ['contrast', 'High contrast'],
-];
-const THEME_COLORS = { pop: '#FAF6F0', dark: '#141416', pastel: '#F7F4FB', contrast: '#FFFFFF' };
+// Site theme: picked by the site owner in the CMS (site.json "theme").
+// Light or dark: picked by each visitor with the sun/moon button, remembered on
+// their device; on a first visit it follows their system setting.
+export const THEMES = ['pop', 'pastel', 'contrast', 'comic'];
+const THEME_COLORS = {
+  pop: ['#FAF6F0', '#141416'],
+  pastel: ['#F7F4FB', '#1C1924'],
+  contrast: ['#FFFFFF', '#000000'],
+  comic: ['#FFF8E7', '#17141F'],
+};
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+  del: (k) => { try { localStorage.removeItem(k); } catch { /* private mode */ } },
 };
+const root = document.documentElement;
+export const currentTheme = () => root.dataset.theme || 'pop';
+export const currentMode = () => (root.dataset.mode === 'dark' ? 'dark' : 'light');
 
-export function currentTheme() {
-  return document.documentElement.dataset.theme || 'pop';
+function apply(theme, mode) {
+  root.dataset.theme = theme;
+  if (mode === 'dark') root.dataset.mode = 'dark';
+  else delete root.dataset.mode;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme][mode === 'dark' ? 1 : 0]);
+  document.dispatchEvent(new CustomEvent('themechange', { detail: { theme, mode } }));
 }
 
-function applyTheme(name) {
-  const t = THEMES.some(([k]) => k === name) ? name : 'pop';
-  if (t === 'pop') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[t]);
-  document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
-}
-
-/** First visit: follow system dark mode, otherwise the default picked in the CMS. */
 function initTheme(site) {
-  const saved = store.get('theme');
-  const def = THEMES.some(([k]) => k === site.defaultTheme) ? site.defaultTheme : 'pop';
-  store.set('theme-default', def);
-  const dark = window.matchMedia?.('(prefers-color-scheme: dark)');
-  if (!saved) applyTheme(dark?.matches ? 'dark' : def);
-  else applyTheme(saved);
-  dark?.addEventListener?.('change', (e) => {
-    if (!store.get('theme')) applyTheme(e.matches ? 'dark' : def);
+  // ?try-theme=comic previews another theme without changing anything.
+  const trial = new URLSearchParams(location.search).get('try-theme');
+  const theme = THEMES.includes(trial) ? trial : THEMES.includes(site.theme) ? site.theme : 'pop';
+  if (!trial) store.set('site-theme', theme); // lets theme-init.js paint the right theme before site.json loads
+  store.del('theme'); store.del('theme-default'); // from the old theme menu
+  const system = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const saved = store.get('mode');
+  apply(theme, saved || (system?.matches ? 'dark' : 'light'));
+  system?.addEventListener?.('change', (e) => { if (!store.get('mode')) apply(currentTheme(), e.matches ? 'dark' : 'light'); });
+}
+
+function modeButton(btn) {
+  const sync = () => {
+    const dark = currentMode() === 'dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.innerHTML = `${icon(dark ? 'sun' : 'moon')}<span class="sr-only">Dark mode</span>`;
+    btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  };
+  btn.addEventListener('click', () => {
+    const next = currentMode() === 'dark' ? 'light' : 'dark';
+    store.set('mode', next);
+    apply(currentTheme(), next);
   });
+  document.addEventListener('themechange', sync);
+  sync();
 }
 
 const NAV = [
@@ -259,32 +315,23 @@ function renderHeader(site) {
   header.innerHTML = `
     <div class="container-site flex items-center justify-between gap-4 py-4">
       <a href="./" class="flex items-center gap-2 no-underline font-extrabold text-lg" aria-label="${esc(site.name)}, home">
-        ${sticker('terminal', 'w-9 h-9 text-yellow rot-n6 wiggle')}
+        ${sticker('terminal', 'w-9 h-9 text-yellow rot-n6 wiggle', 'logo')}
         <span class="xl:whitespace-nowrap">${t(site.name)}</span>
       </a>
-      <button type="button" class="btn btn-sm xl:hidden" aria-expanded="false" aria-controls="site-nav" id="nav-toggle">
-        ${icon('list')}<span>Menu</span>
-      </button>
       <nav id="site-nav" aria-label="Main" class="hidden xl:block absolute xl:static left-0 right-0 top-full z-20 bg-bg xl:bg-transparent border-b-2 xl:border-0 border-ink">
         <ul class="container-site xl:w-auto xl:p-0 flex flex-col xl:flex-row xl:items-center gap-3 xl:gap-4 py-4 xl:py-0">
           ${links}
-          <li>
-            <label class="sr-only" for="theme-select">Colour theme</label>
-            <select id="theme-select" class="theme-select">
-              ${THEMES.map(([k, label]) => `<option value="${k}">${label}</option>`).join('')}
-            </select>
-          </li>
           <li><a class="btn btn-sm btn-yellow" href="${esc(safeUrl(site.cvPdf) || 'cv.pdf')}" download>${icon('download')}<span class="whitespace-nowrap">Download CV</span></a></li>
         </ul>
       </nav>
+      <div class="flex items-center gap-3">
+        <button type="button" class="mode-toggle" id="mode-toggle" aria-pressed="false"></button>
+        <button type="button" class="btn btn-sm xl:hidden" aria-expanded="false" aria-controls="site-nav" id="nav-toggle">
+          ${icon('list')}<span>Menu</span>
+        </button>
+      </div>
     </div>`;
-  const picker = header.querySelector('#theme-select');
-  picker.value = currentTheme();
-  picker.addEventListener('change', () => {
-    store.set('theme', picker.value);
-    applyTheme(picker.value);
-  });
-  document.addEventListener('themechange', (e) => { picker.value = e.detail; });
+  modeButton(header.querySelector('#mode-toggle'));
   const toggle = header.querySelector('#nav-toggle');
   const nav = header.querySelector('#site-nav');
   toggle.addEventListener('click', () => {
@@ -292,6 +339,7 @@ function renderHeader(site) {
     toggle.setAttribute('aria-expanded', String(!open));
     toggle.innerHTML = open ? `${icon('list')}<span>Menu</span>` : `${icon('x-lg')}<span>Close</span>`;
     nav.classList.toggle('hidden', open);
+    if (!open) nav.querySelector('a')?.focus();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
@@ -335,7 +383,9 @@ export function showError(el, err) {
 
 /** Call once per page: renders header + footer and returns site settings. */
 export async function initPage() {
-  const site = await loadJSON('content/site.json');
+  const [site, decor] = await Promise.all([loadJSON('content/site.json'), loadJSON('content/decor.json').catch(() => null)]);
+  if (decor) DECOR = decor;
+  applyDecor();
   initTheme(site);
   renderHeader(site);
   renderFooter(site);
@@ -347,6 +397,7 @@ export async function initPage() {
 export function photoFrame(src, alt, cls = '') {
   const url = safeUrl(src);
   if (url) return `<div class="photo-frame ${cls}"><img src="${esc(url)}" alt="${esc(alt)}" decoding="async"></div>`;
+  if (!placeholderOn('photos')) return '';
   return `
     <div class="photo-frame ${cls} flex items-end justify-center">
       ${sticker('person', 'w-[78%] h-[78%] text-yellow')}
@@ -392,20 +443,31 @@ function renderFloating() {
     </form>`;
   document.body.append(dialog);
 
-  // Back to top: appears after scrolling; hides while scrolling down on phones so it never sits on content.
+  // Back to top: appears after scrolling. On phones both buttons slide away while you
+  // scroll down, and stay away while a chart, table or figure is under them.
   const top = wrap.querySelector('#to-top');
   let lastY = scrollY;
-  addEventListener(
-    'scroll',
-    () => {
-      top.hidden = scrollY < 600;
-      const small = matchMedia('(max-width: 639px)').matches;
-      wrap.classList.toggle('is-tucked', small && scrollY > lastY + 4 && scrollY > 200);
-      if (scrollY < lastY - 4) wrap.classList.remove('is-tucked');
-      lastY = scrollY;
-    },
-    { passive: true },
-  );
+  let ticking = false;
+  const overContent = () => {
+    const h = innerHeight;
+    const w = innerWidth;
+    return [...document.querySelectorAll('.viz, .sc, figure, table, pre, .artifact')].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > h - 130 && r.top < h - 8 && r.right > w - 72;
+    });
+  };
+  const update = () => {
+    ticking = false;
+    top.hidden = scrollY < 600;
+    const small = matchMedia('(max-width: 639px)').matches;
+    const down = scrollY > lastY + 4 && scrollY > 200;
+    const up = scrollY < lastY - 4;
+    const tucked = wrap.classList.contains('is-tucked');
+    wrap.classList.toggle('is-tucked', small && (overContent() || (down ? true : up ? false : tucked)));
+    lastY = scrollY;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update, { passive: true });
   top.addEventListener('click', () => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });

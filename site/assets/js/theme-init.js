@@ -1,9 +1,10 @@
-// Runs before the page paints so there is no flash of the wrong theme.
-// Order: the visitor's saved choice > system dark mode > the site default (set in the CMS).
+// Runs before the page paints so there is no flash of the wrong colours.
+// Theme: the one picked in the CMS (remembered from the last visit until site.json loads).
+// Light/dark: the visitor's saved choice, otherwise their system setting.
 (function () {
-  var t = null;
-  try { t = localStorage.getItem('theme'); } catch (e) {}
-  if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
-  if (!t) { try { t = localStorage.getItem('theme-default'); } catch (e) {} }
-  if (t && t !== 'pop' && /^(dark|pastel|contrast)$/.test(t)) document.documentElement.setAttribute('data-theme', t);
+  var d = document.documentElement, t = null, m = null;
+  try { t = localStorage.getItem('site-theme'); m = localStorage.getItem('mode'); } catch (e) {}
+  if (/^(pop|pastel|contrast|comic)$/.test(t || '')) d.setAttribute('data-theme', t);
+  if (!m && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) m = 'dark';
+  if (m === 'dark') d.setAttribute('data-mode', 'dark');
 })();

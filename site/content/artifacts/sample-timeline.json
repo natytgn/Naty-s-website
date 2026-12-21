@@ -1,0 +1,34 @@
+{
+  "id": "sample-timeline",
+  "title": "Sample: how a project rolled out",
+  "description": "Key milestones from kickoff to handover.",
+  "draft": false,
+  "sample": true,
+  "source": "Illustrative timeline",
+  "note": "Sample data for layout only, not real results.",
+  "template": {
+    "type": "timeline",
+    "data": [
+      {
+        "date": "Week 1",
+        "title": "Kickoff and requirements",
+        "text": "Agreed on goals and constraints with stakeholders."
+      },
+      {
+        "date": "Week 3",
+        "title": "Pilot at one site",
+        "text": "Tested the setup with a small group of users."
+      },
+      {
+        "date": "Week 6",
+        "title": "Rollout to all sites",
+        "text": "Moved the remaining sites over in stages."
+      },
+      {
+        "date": "Week 8",
+        "title": "Handover and training",
+        "text": "Documented the system and trained staff."
+      }
+    ]
+  }
+}

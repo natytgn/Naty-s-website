@@ -51,7 +51,7 @@ async function main() {
       <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_280px]">
         <div class="prose-calm">
           ${SECTIONS.map(([key, label]) => `<section><h2>${label}</h2>${paragraphs(p[key]) || '<p><span class="todo">[TODO]</span></p>'}</section>`).join('')}
-          ${visuals.length ? `<section><h2>Visuals</h2>${visuals.map((v) => `<div class="viz-slot" data-viz="${esc(v)}"></div>`).join('')}</section>` : ''}
+          ${visuals.length ? `<section><h2>Visuals</h2>${visuals.map((v) => `<div class="viz-slot" data-artifact="${esc(v)}"></div>`).join('')}</section>` : ''}
         </div>
         <aside class="lg:order-none order-first">
           <dl class="card p-5 grid gap-4 text-sm">

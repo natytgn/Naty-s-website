@@ -6,48 +6,40 @@ tags:
   - sample
 ---
 
-[TODO] This post shows each visual template with **sample data**. To use one in a post, add a `viz` code block with the name of a JSON file from `site/content/viz/`.
+[TODO] This post shows each visual template with **sample data**. To use one in a post, create an artifact in the CMS under **Artifacts**, then use **Insert → Artifact** in the post editor (or type `{{artifact:its-id}}` on a line of its own).
 
 ## Benchmark scatter chart
 
 Scores over time or against compute, with a leaderboard tab, filters and downloads. The points come from a CSV file you can replace.
 
-```viz
-sample-scatter.json
-```
+{{artifact:sample-scatter}}
 
 ## Bar chart
 
-```viz
-sample-bar.json
-```
+{{artifact:sample-bar}}
 
 ## Line chart
 
-```viz
-sample-line.json
-```
+{{artifact:sample-line}}
 
 ## Comparison table
 
-```viz
-sample-table.json
-```
+{{artifact:sample-table}}
 
 ## Timeline
 
-```viz
-sample-timeline.json
-```
+{{artifact:sample-timeline}}
 
 ## Before and after
 
-```viz
-sample-beforeafter.json
-```
+{{artifact:sample-beforeafter}}
 
 ## Architecture diagram
 
-```viz
-sample-architecture.json
-```
+{{artifact:sample-architecture}}
+
+## Custom HTML, CSS and JavaScript
+
+For a one-off figure no template covers. It runs in a locked-down frame.
+
+{{artifact:sample-custom}}

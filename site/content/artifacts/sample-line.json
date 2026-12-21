@@ -1,0 +1,67 @@
+{
+  "id": "sample-line",
+  "title": "Sample: model accuracy on a small eval across versions",
+  "description": "Share of questions answered correctly, two prompt styles.",
+  "draft": false,
+  "sample": true,
+  "source": "Made-up numbers",
+  "note": "Sample data for layout only, not real results.",
+  "template": {
+    "type": "line",
+    "xLabel": "Model version",
+    "yLabel": "Accuracy",
+    "unit": "%",
+    "data": [
+      {
+        "series": "Plain prompt",
+        "x": "v1",
+        "y": 42
+      },
+      {
+        "series": "Plain prompt",
+        "x": "v2",
+        "y": 48
+      },
+      {
+        "series": "Plain prompt",
+        "x": "v3",
+        "y": 55
+      },
+      {
+        "series": "Plain prompt",
+        "x": "v4",
+        "y": 61
+      },
+      {
+        "series": "Plain prompt",
+        "x": "v5",
+        "y": 63
+      },
+      {
+        "series": "Chain of thought",
+        "x": "v1",
+        "y": 47
+      },
+      {
+        "series": "Chain of thought",
+        "x": "v2",
+        "y": 56
+      },
+      {
+        "series": "Chain of thought",
+        "x": "v3",
+        "y": 64
+      },
+      {
+        "series": "Chain of thought",
+        "x": "v4",
+        "y": 72
+      },
+      {
+        "series": "Chain of thought",
+        "x": "v5",
+        "y": 78
+      }
+    ]
+  }
+}

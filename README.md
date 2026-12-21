@@ -17,21 +17,24 @@ site/                     ← the website (this folder is what Netlify or your h
     projects.json         all projects
     gallery.json          Gallery & artifacts items
     publications.json     papers, reports and talks
-    viz/<name>.json       data for charts and interactive figures (sample-*.json are templates)
-    viz/<name>.csv        optional data table for the scatter chart
+    artifacts/<id>.json   one file per chart or figure (sample-*.json are samples)
+    decor.json            which placeholders and decorative icons show
+    timeline.json         career timeline on the About page
     cv.json               web CV
     posts.json            the list of published posts
     posts/<id>.md         one Markdown file per post
   assets/
     css/style.css         compiled styles (don't edit; see "Changing the design")
     js/                   page scripts; js/vendor/markdown-it (the Markdown library)
-    fonts/                Work Sans 400 + 800
+    fonts/                Work Sans 400 + 800, Bangers (Comic headings)
+    icons/lucide/         Lucide icons for the CMS icon picker
     img/                  stickers.svg (site artwork), icons.svg (Bootstrap Icons subset), favicon
     uploads/              pictures uploaded through the CMS
   admin/                  Sveltia CMS (self-hosted copy, version in admin/SVELTIA_VERSION)
     config.yml            what the CMS can edit
 styles/input.css          source for style.css (Tailwind)
 scripts/check.mjs         content check before you push
+scripts/icons.mjs         copies Lucide icons into site/assets/icons (npm run icons)
 netlify.toml              Netlify settings: publish "site", no build, security headers
 hosting/apache.htaccess   security headers for shared hosting
 ```
@@ -125,49 +128,56 @@ Rules the site follows:
 Each project has an optional **Live site link** and a **Client approved showing the live site** checkbox, which is off by default.
 The "Visit live site" button only appears when the box is ticked **and** the link starts with `https://`. It opens in a new tab.
 
-## Charts and interactive figures
+## Charts and interactive figures (artifacts)
 
-There are seven templates, each driven by a small JSON file in `site/content/viz/`:
+Each chart or figure is an **artifact**: one file in `site/content/artifacts/<id>.json` with an id, title, description, Draft switch, Sample switch, source note, and a **template** with its own data and settings. The templates (the code that draws them) live in `assets/js/viz.js` and `assets/js/artifact-templates.js`; you never edit those to add a chart.
 
-| Type | Template | What it shows |
+| Template | What it shows | Data columns (for CSV or JSON import) |
 | --- | --- | --- |
-| `bar` | `sample-bar.json` | Horizontal bars, one can be highlighted |
-| `line` | `sample-line.json` | One or more lines over steps or dates |
-| `table` | `sample-table.json` | Comparison table, Yes/No cells, one highlighted column |
-| `timeline` | `sample-timeline.json` | Milestones in order |
-| `beforeafter` | `sample-beforeafter.json` | Two pictures with a drag slider |
-| `architecture` | `sample-architecture.json` | Clickable boxes and arrows; select a box for details |
-| `scatter` | `sample-scatter.json` + `sample-scatter.csv` | Benchmark scores over time, against compute, and as a leaderboard |
+| Bar chart | Horizontal bars, one can be highlighted | `label, value, highlight` |
+| Line chart | One or more lines over steps or dates | `series, x, y` |
+| Comparison table | Yes/No or text cells, one highlighted option | `criterion, option, value` |
+| Timeline | Milestones in order | `date, title, text` |
+| Before / after | Two pictures with a drag slider | (two pictures, no table) |
+| Architecture diagram | Clickable boxes and arrows | boxes: `id, label, kind, x, y, detail`; arrows: `from, to, label` |
+| Benchmark scatter | Scores over time, against compute, and a leaderboard | `name, org, category, date, compute, score, low, high` |
+| Custom code | Your own HTML, CSS and JavaScript | (code, no table) |
 
-Every figure shows a type label, a title, a one-line subtitle, a source note, a "Download data" link and a text alternative ("Show the data as text"). On phones the architecture diagram turns into a list of buttons. Set `"sample": true` to show a **Sample data** badge.
+The starter files `sample-*.json` show every template and are marked **Sample**.
 
-**Make a new one:** copy a `sample-*.json` file, rename it (lowercase, dashes), change the title, data and source, and set `"sample": false`. On the architecture diagram, `x` and `y` are each box's centre on an 800 × 440 canvas, and `kind` sets the colour (`user`, `edge`, `app`, `data`, `security`, `external`).
+### Create one chart and add it to a post
 
-**Use it in a blog post:** add a code block with the language `viz` and the file name:
+1. In the CMS open **Artifacts → New**. Type an ID (lowercase, dashes, e.g. `findings-by-severity`), a title and a one-line description.
+2. Under **Template**, pick a type (e.g. Bar chart). Only that template's fields appear.
+3. Fill in the data table: type rows, use **+ Add row**, or **Import CSV or JSON…**. The import tells you exactly which column or row is wrong (for example "Missing column: value" or "Row 3: Value should be a number"), and **Undo** brings back the old rows. **Download as CSV** exports the table. The preview on the right draws the chart as you type, in the site's theme.
+4. Leave **Draft** on while you work. Drafts never show on the site. Switch it off when it's ready, then **Save**.
+5. Open the post, put the cursor on an empty line, and choose **Insert → Artifact**, then pick it from the list. Or type `{{artifact:findings-by-severity}}` on a line of its own. You can add as many as you like, anywhere in the text.
 
-````markdown
-```viz
-my-chart.json
-```
-````
+**On a project page:** pick artifacts in the project's **Visuals** list. **In the gallery:** pick one in the item's **Chart or interactive figure** field.
 
-**Use it on a project page:** add the file name to the project's **Visuals** list in the CMS.
+**Duplicate:** open an artifact, use the menu (⋮) → Duplicate, and change the ID first (it must be unique, and the file is named after it). **Delete:** remove it from any post first; `npm run check` lists posts that point at a missing or draft artifact.
 
-**Use it in the gallery:** pick or upload the JSON file in the gallery item's **Chart or demo data** field.
+### Custom code artifacts
 
-`site/content/posts/sample-visuals.md` shows all seven. Delete it, and remove it from Published posts, once you have your own.
+The **Custom code** template runs your HTML, CSS and JavaScript inside a locked-down frame (`artifact-frame.html`): it can't reach the network, the rest of the page, cookies or storage. Theme colours are available as CSS variables (`--ink`, `--bg`, `--card`, `--muted`, `--line`, `--c1`, `--c2`, `--c3`) and update when a visitor switches light/dark. Always fill in the **Text alternative** for screen readers. See `sample-custom.json`.
 
 ### The benchmark scatter chart
 
-`sample-scatter.json` holds the settings and `sample-scatter.csv` holds the points. To use your own results, replace the CSV (same column names) or copy both files under a new name and point `"data"` at your CSV. You can also put the points straight into the JSON as `"points": [...]` instead of `"data"`.
+`category` must match one of the category ids (at most three, so the colours stay easy to tell apart; each also gets its own marker shape). `low` and `high` are the error bar ends and can be left empty. Dates are `YYYY-MM-DD`; compute is in FLOP (e.g. `1.5e24`). Settings: score label, unit and range, which tabs to show, reference lines (e.g. a human baseline), starting scale and whether the frontier, error bars and labels start on.
 
-CSV columns: `name, org, category, date (YYYY-MM-DD), compute (FLOP, e.g. 1.5e24), score, low, high`. `low` and `high` are the error bar ends and can be left empty. `category` must match one of the ids in `"categories"` (at most three, so the colours stay easy to tell apart; each also gets its own marker shape).
+Visitors can switch tabs, hide groups, search, narrow the dates, switch to a logit scale, and toggle frontier, error bars and labels. **Share** copies a link to the same view, **PNG** downloads a picture with the title, sample note and source, and **CSV** downloads the points shown. The scatter code only loads on pages that use it.
 
-In the JSON you can set: `metric` (label, unit, min, max), `categories`, `views` (which tabs to show: `x: "date"`, `x: "compute"`, and `id: "leaderboard"`), `references` (dashed lines such as a human baseline), and `defaults` (starting view, `linear` or `logit` scale, and whether the frontier, error bars and labels start on).
+### What Sveltia CMS can't do (and what's used instead)
 
-Visitors can switch tabs, hide groups from the legend, search, narrow the dates, switch to a logit scale, and toggle the frontier, error bars and labels in **Settings** (beside the chart on wide screens, below it on phones). **Share** copies a link that reopens the same view, **PNG** downloads a picture with the title, sample note and source, and **CSV** downloads the points currently shown. The chart follows the colour theme.
+- **Drafts with review:** Sveltia's editorial workflow only works with GitHub sign-in and opens pull requests, not with "Work with Local Repository". The **Draft** switch is used instead.
+- **Spreadsheet editing and CSV checks:** not built in. The data table, import and error messages are a custom field in `admin/artifacts.js`.
+- **Custom code:** runs only in the sandboxed frame, with no network.
+- **Long icon lists:** a plain dropdown can't search 1,900 icons, so the icon picker is a custom field in `admin/cms.js`.
+- The custom preview needs Immutable.js. A copy is in `admin/vendor/`, loaded through an import map in `admin/index.html`. If you change that import map, update its `sha256-…` hash in the page's Content Security Policy.
 
-The scatter code (`assets/js/viz-scatter.js`) only loads on pages that use it.
+## Career timeline
+
+The bottom of the About page shows a timeline with year markers and cards by type (work, project, certification, education). Cards with details expand when selected. Mark future items **Planned** and they get a dashed outline and a "Planned" label. Edit it in the CMS under **Site settings → Career timeline (About page)**.
 
 ## Gallery & artifacts
 
@@ -178,9 +188,21 @@ Edit the items in the CMS under **Gallery & artifacts**. The starter items are a
 
 `publications.html` lists papers, reports and talks, newest first, with filters for type and year (the filters also work as links, e.g. `publications.html?type=talk&year=2025`). Edit them in the CMS under **Publications**: title, authors, date, venue, type, summary, and optional PDF, code and DOI links. A DOI can be typed as `10.1234/abcd` and becomes a doi.org link. The three starter entries are marked **Sample**. Replace or delete them.
 
-## Colour themes
+## Colour themes and dark mode
 
-Visitors pick Pop, Dark, Pastel or High contrast from the menu. Their choice is remembered on that device. On a first visit the site uses Dark if their device is in dark mode, otherwise the default you set in the CMS under **Site settings → Homepage, About and contact → Default colour theme**. Theme colours are in `styles/input.css` (`[data-theme="dark"]` and so on). Text meets WCAG AA contrast and chart colours stay at 3:1 or more in every theme. Re-check if you change them.
+You choose the theme in the CMS: **Site settings → Homepage, About and contact → Site theme** (Pop, Pastel, High contrast or Comic). Visitors can't change the theme, but they get a sun/moon button for light and dark. On a first visit it follows their device setting, then it remembers their choice. Every theme has its own light and dark colours, charts included.
+
+To try a theme before switching, add `?try-theme=comic` (or `pop`, `pastel`, `contrast`) to any page address. It isn't saved.
+
+Comic uses thick outlines, halftone dots, speech-bubble cards and the Bangers heading font; body text stays in Work Sans, and reading pages (posts, projects, CV) skip the dots. Theme colours are in `styles/input.css` (`[data-theme="comic"]`, `[data-theme="comic"][data-mode="dark"]` and so on). Text meets WCAG AA contrast and chart colours stay at 3:1 or more in all eight combinations. Re-check if you change them.
+
+## Decorations, icons and placeholders
+
+In the CMS under **Site settings → Decorations and placeholders** you can:
+- show or hide the photo placeholders, project cover placeholders and gallery thumbnail placeholders;
+- show or hide each decorative icon (the hero stickers, page-title stickers and so on), or replace it with an icon picked from a searchable list.
+
+The icons are Lucide (ISC licence), self-hosted in `site/assets/icons/lucide/`. Each page only downloads the icons it shows. To update the set: `npm install`, then `npm run icons`.
 
 ## Feedback button
 
@@ -230,7 +252,7 @@ Commit the updated `site/assets/css/style.css`. Hosting never runs this. It's on
 
 ## Security notes
 
-- Every page has a strict Content Security Policy: scripts, styles, fonts and images load from this site only. Netlify adds `frame-ancestors 'none'`, `nosniff`, HSTS and a referrer policy (`netlify.toml`).
+- Every page has a strict Content Security Policy: scripts, styles, fonts and images load from this site only. Netlify adds `frame-ancestors 'self'` (only this site can frame its pages, needed for custom code artifacts), `nosniff`, HSTS and a referrer policy (`netlify.toml`).
 - All content is escaped before it's shown, links are limited to `http(s)`, `mailto` and site paths, and Markdown is rendered with raw HTML switched off.
 - `/admin/` has its own looser policy, because the CMS must reach the GitHub API and load its icon font. It is `noindex`, and is useless without a token for this repo.
 
@@ -247,5 +269,5 @@ tar xzf sveltia-cms-*.tgz
 
 ## Credits
 
-Work Sans (SIL Open Font License), markdown-it (MIT), Bootstrap Icons (MIT), Sveltia CMS (MIT). The sticker artwork and sample images are original to this site.
+Work Sans and Bangers (SIL Open Font License), markdown-it (MIT), Bootstrap Icons (MIT), Lucide (ISC), Immutable.js (MIT), Sveltia CMS (MIT). The sticker artwork and sample images are original to this site.
 If you use stock images (for example from Freepik), check the licence: many free licences require a visible credit.

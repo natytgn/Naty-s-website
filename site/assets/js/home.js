@@ -17,7 +17,7 @@ async function main() {
     document.getElementById('hero-role').innerHTML = t(site.role);
     document.getElementById('hero-cv').setAttribute('href', safeUrl(site.cvPdf) || 'cv.pdf');
     document.getElementById('hero-creds').innerHTML = (site.credentials ?? [])
-      .map((c) => `<li class="pill bg-card">${sticker('shield', 'w-5 h-5 text-teal')}${t(c)}</li>`)
+      .map((c) => `<li class="pill bg-card">${sticker('shield', 'w-5 h-5 text-teal', 'credentials')}${t(c)}</li>`)
       .join('');
 
     document.getElementById('hero-photo').innerHTML = photoFrame(site.heroPhoto, site.heroPhotoAlt);
@@ -29,7 +29,7 @@ async function main() {
       .map(
         (s, i) => `
         <li class="card ${ACCENT[s.accent] ?? 'bg-card'} p-6 flex flex-col gap-3">
-          ${sticker(SERVICE_STICKER[i % 3], 'w-14 h-14 text-bg wiggle')}
+          ${sticker(SERVICE_STICKER[i % 3], 'w-14 h-14 text-bg wiggle', `service${(i % 3) + 1}`)}
           <h3 class="text-h3">${t(s.title)}</h3>
           <p>${t(s.text)}</p>
         </li>`,

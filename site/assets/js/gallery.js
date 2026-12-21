@@ -1,5 +1,5 @@
-import { initPage, loadJSON, t, esc, safeUrl, icon, sticker, formatDate, showError } from './site.js';
-import { vizPath, mountVisuals } from './viz.js';
+import { initPage, loadJSON, t, esc, safeUrl, icon, sticker, formatDate, showError, placeholderOn } from './site.js';
+import { artifactId, mountVisuals } from './viz.js';
 
 const TYPES = { chart: 'Chart', interactive: 'Interactive', image: 'Image', artifact: 'Artifact' };
 const LOOK = {
@@ -18,7 +18,9 @@ function card(item) {
         ${
           img
             ? `<img src="${esc(img)}" alt="" class="w-full aspect-[16/10] object-cover border-b-2 border-ink" loading="lazy" decoding="async">`
-            : `<span class="${bg} aspect-[16/10] w-full border-b-2 border-ink flex items-center justify-center">${sticker(st, 'w-16 h-16 text-bg wiggle')}</span>`
+            : !placeholderOn('galleryThumbs')
+              ? ''
+              : `<span class="${bg} aspect-[16/10] w-full border-b-2 border-ink flex items-center justify-center">${sticker(st, 'w-16 h-16 text-bg wiggle', 'galleryThumbs')}</span>`
         }
         <span class="p-5 flex flex-col gap-2 flex-1">
           <span class="flex flex-wrap items-center gap-2">
@@ -74,8 +76,8 @@ async function main() {
         ${item.summary ? `<p class="mt-2 text-muted">${t(item.summary)}</p>` : ''}
         <div class="mt-5">
           ${
-            vizPath(item.visual)
-              ? `<div data-viz="${esc(item.visual)}"></div>`
+            artifactId(item.visual)
+              ? `<div data-artifact="${esc(artifactId(item.visual))}"></div>`
               : img
                 ? `<img src="${esc(img)}" alt="${esc(item.imageAlt)}" class="w-full border-2 border-ink rounded-[10px] bg-card">${item.imageAlt ? `<p class="mt-2 text-sm text-muted">${t(item.imageAlt)}</p>` : ''}`
                 : ''

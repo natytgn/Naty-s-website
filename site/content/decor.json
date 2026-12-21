@@ -1,0 +1,81 @@
+{
+  "placeholders": {
+    "photos": true,
+    "projectCovers": true,
+    "galleryThumbs": true
+  },
+  "icons": {
+    "logo": {
+      "show": true,
+      "icon": ""
+    },
+    "heroLock": {
+      "show": true,
+      "icon": ""
+    },
+    "heroBug": {
+      "show": true,
+      "icon": ""
+    },
+    "heroStar": {
+      "show": true,
+      "icon": ""
+    },
+    "heroSquiggle": {
+      "show": true,
+      "icon": ""
+    },
+    "heroShield": {
+      "show": true,
+      "icon": ""
+    },
+    "credentials": {
+      "show": true,
+      "icon": ""
+    },
+    "service1": {
+      "show": true,
+      "icon": ""
+    },
+    "service2": {
+      "show": true,
+      "icon": ""
+    },
+    "service3": {
+      "show": true,
+      "icon": ""
+    },
+    "contactKey": {
+      "show": true,
+      "icon": ""
+    },
+    "projectCovers": {
+      "show": true,
+      "icon": ""
+    },
+    "galleryThumbs": {
+      "show": true,
+      "icon": ""
+    },
+    "projectsTitle": {
+      "show": true,
+      "icon": ""
+    },
+    "blogTitle": {
+      "show": true,
+      "icon": ""
+    },
+    "galleryTitle": {
+      "show": true,
+      "icon": ""
+    },
+    "publicationsTitle": {
+      "show": true,
+      "icon": ""
+    },
+    "notFound": {
+      "show": true,
+      "icon": ""
+    }
+  }
+}

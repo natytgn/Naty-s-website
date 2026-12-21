@@ -1,0 +1,18 @@
+{
+  "id": "sample-beforeafter",
+  "title": "Sample: a security dashboard before and after fixes",
+  "description": "Drag the handle to compare.",
+  "draft": false,
+  "sample": true,
+  "source": "Illustration",
+  "note": "Sample data for layout only, not real results.",
+  "template": {
+    "type": "beforeafter",
+    "beforeImage": "/assets/img/samples/before.svg",
+    "beforeAlt": "Sample dashboard with many red alert bars and a high-risk warning.",
+    "beforeLabel": "Before",
+    "afterImage": "/assets/img/samples/after.svg",
+    "afterAlt": "Sample dashboard with mostly green bars and a low-risk status.",
+    "afterLabel": "After"
+  }
+}

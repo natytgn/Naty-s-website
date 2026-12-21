@@ -114,12 +114,109 @@ collections:
               - { name: liveUrl, label: Live site link (optional), widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
               - { name: liveApproved, label: "Client approved showing the live site", widget: boolean, default: false, hint: "The 'Visit live site' button only appears when this is ticked and a link is filled in." }
               - name: visuals
-                label: Visuals (charts or interactive figures)
-                widget: list
+                label: Artifacts shown under "Visuals" (charts or interactive figures)
+                widget: relation
+                collection: artifacts
+                value_field: id
+                search_fields: [title, id]
+                display_fields: [title]
+                multiple: true
                 required: false
-                hint: "File names from site/content/viz, e.g. my-chart.json"
+                hint: "Pick from Artifacts. To put one inside the text instead, type {{artifact:its-id}} on a line of its own in any section above."
               - { name: cover, label: Cover picture, widget: image, required: false }
               - { name: coverAlt, label: Cover picture description (alt text), widget: string, required: false }
+
+  # ---------------------------------------------------------------- Artifacts
+  # Charts and interactive figures. One JSON file per artifact. The drawing code
+  # (templates) lives in assets/js and isn't changed by editing here.
+  - name: artifacts
+    label: Artifacts
+    label_singular: Artifact
+    description: "Charts and interactive figures. Add one to a post with Insert → Artifact, or type {{artifact:its-id}} on a line of its own in post or project text."
+    folder: site/content/artifacts
+    format: json
+    extension: json
+    create: true
+    delete: true
+    identifier_field: title
+    slug: "{{fields.id}}"
+    summary: "{{fields.title}} · {{fields.id}}"
+    sortable_fields: [title, id]
+    fields:
+      - { name: id, label: "ID (used in posts: lowercase letters, numbers, dashes)", widget: string, pattern: ["^[a-z0-9-]+$", "Lowercase letters, numbers and dashes only"], hint: "Must be unique. After duplicating an artifact, change this first." }
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: "Description (one line under the title)", widget: text, required: false }
+      - { name: draft, label: "Draft (hidden on the site)", widget: boolean, default: true }
+      - { name: sample, label: "Sample data (shows a Sample badge)", widget: boolean, default: false }
+      - { name: source, label: Source note, widget: string, required: false, hint: "Where the numbers come from." }
+      - { name: note, label: Extra note, widget: string, required: false }
+      - name: template
+        label: Template
+        widget: object
+        typeKey: type
+        types:
+          - name: bar
+            label: Bar chart
+            fields:
+              - { name: unit, label: Unit (e.g. %), widget: string, required: false }
+              - { name: labelHeading, label: Heading for the labels, widget: string, required: false }
+              - { name: valueHeading, label: Heading for the values, widget: string, required: false }
+              - { name: data, label: "Bars", widget: datagrid, template: bar, grid: data }
+          - name: line
+            label: Line chart
+            fields:
+              - { name: xLabel, label: X axis label, widget: string, required: false }
+              - { name: yLabel, label: Y axis label, widget: string, required: false }
+              - { name: unit, label: Unit (e.g. %), widget: string, required: false }
+              - { name: data, label: "Points", widget: datagrid, template: line, grid: data, hint: "One row per point. Rows with the same line name make one line." }
+          - name: table
+            label: Comparison table
+            fields:
+              - { name: highlight, label: Option to highlight (optional), widget: string, required: false }
+              - { name: data, label: "Cells", widget: datagrid, template: table, grid: data, hint: "One row per criterion and option. Value: yes, no, or short text." }
+          - name: timeline
+            label: Timeline
+            fields:
+              - { name: data, label: "Milestones", widget: datagrid, template: timeline, grid: data }
+          - name: beforeafter
+            label: Before/after slider
+            fields:
+              - { name: beforeImage, label: Before picture, widget: image }
+              - { name: beforeAlt, label: Before picture description (alt text), widget: string }
+              - { name: beforeLabel, label: Before label, widget: string, default: Before }
+              - { name: afterImage, label: After picture, widget: image }
+              - { name: afterAlt, label: After picture description (alt text), widget: string }
+              - { name: afterLabel, label: After label, widget: string, default: After }
+          - name: architecture
+            label: Architecture diagram
+            fields:
+              - { name: nodes, label: "Boxes", widget: datagrid, template: architecture, grid: nodes, hint: "Positions are box centres on an 800 × 440 canvas." }
+              - { name: edges, label: "Arrows", widget: datagrid, template: architecture, grid: edges }
+          - name: scatter
+            label: Benchmark scatter
+            fields:
+              - { name: metricLabel, label: Score name, widget: string, default: Score }
+              - { name: metricUnit, label: Score unit, widget: string, default: "%", required: false }
+              - { name: metricMin, label: Lowest possible score, widget: number, default: 0, value_type: float }
+              - { name: metricMax, label: Highest possible score, widget: number, default: 100, value_type: float }
+              - { name: showTime, label: Show the "Score over time" tab, widget: boolean, default: true }
+              - { name: showCompute, label: Show the "Score vs compute" tab, widget: boolean, default: true }
+              - { name: showLeaderboard, label: Show the "Leaderboard" tab, widget: boolean, default: true }
+              - { name: scale, label: Starting score scale, widget: select, options: [linear, logit], default: linear }
+              - { name: frontier, label: Frontier line on at start, widget: boolean, default: true }
+              - { name: errorBars, label: Error bars on at start, widget: boolean, default: true }
+              - { name: labels, label: Point labels on at start, widget: boolean, default: true }
+              - { name: points, label: "Models", widget: datagrid, template: scatter, grid: points }
+              - { name: categories, label: "Groups", widget: datagrid, template: scatter, grid: categories, hint: "Up to three. Each model uses one of these IDs." }
+              - { name: references, label: "Reference lines", widget: datagrid, template: scatter, grid: references, hint: "Dashed lines such as a human baseline." }
+          - name: custom
+            label: Custom HTML/CSS/JS
+            fields:
+              - { name: height, label: Starting height in pixels, widget: number, default: 360, value_type: int }
+              - { name: textAlternative, label: Describe the figure in words (for screen readers), widget: text }
+              - { name: html, label: HTML, widget: code, default_language: html, allow_language_selection: false, output_code_only: true, required: false }
+              - { name: css, label: CSS, widget: code, default_language: css, allow_language_selection: false, output_code_only: true, required: false, hint: "The theme colours are available as var(--ink), var(--bg), var(--card), var(--muted), var(--accent) and var(--line)." }
+              - { name: js, label: JavaScript, widget: code, default_language: javascript, allow_language_selection: false, output_code_only: true, required: false, hint: "Runs in a locked-down frame: no access to the site, cookies or the internet. Libraries must be uploaded to the site first." }
 
   # ---------------------------------------------------------------- Gallery
   - name: gallery
@@ -150,13 +247,7 @@ collections:
               - { name: summary, label: One-line summary, widget: string, required: false }
               - { name: image, label: "Picture (card thumbnail, or the larger view for images)", widget: image, required: false }
               - { name: imageAlt, label: Picture description (alt text), widget: string, required: false }
-              - name: visual
-                label: Chart or demo data (JSON)
-                widget: file
-                required: false
-                media_folder: /site/content/viz
-                public_folder: /content/viz
-                hint: "Upload or pick a JSON file made from one of the sample-*.json templates."
+              - { name: visual, label: Chart or interactive figure, widget: relation, collection: artifacts, value_field: id, search_fields: [title, id], display_fields: [title], required: false, hint: "Pick from Artifacts. It opens in the larger view." }
               - { name: link, label: "External link (optional, https)", widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
               - { name: sample, label: This is sample data, widget: boolean, default: false }
 
@@ -207,7 +298,7 @@ collections:
         file: site/content/site.json
         fields:
           - { name: name, label: Your name, widget: string }
-          - { name: defaultTheme, label: Default colour theme, widget: select, default: pop, options: [{ label: "Pop (bright)", value: pop }, { label: Dark, value: dark }, { label: Pastel, value: pastel }, { label: High contrast, value: contrast }], hint: "What first-time visitors see. Visitors can still switch, and dark-mode devices start on Dark." }
+          - { name: theme, label: Site theme, widget: select, default: pop, options: [{ label: "Pop (bright)", value: pop }, { label: Pastel, value: pastel }, { label: High contrast, value: contrast }, { label: "Comic (thick outlines, halftone dots)", value: comic }], hint: "Every theme has a light and a dark version. Visitors switch between those with the sun/moon button; on a first visit it follows their device setting." }
           - { name: role, label: Role line, widget: string }
           - { name: headline, label: Homepage headline, widget: string }
           - { name: intro, label: Homepage intro, widget: text }
@@ -241,6 +332,186 @@ collections:
               - { name: github, label: GitHub URL, widget: string }
               - { name: linkedin, label: LinkedIn URL, widget: string }
               - { name: telegram, label: Telegram URL, widget: string }
+
+      - name: decor
+        label: Decorations and placeholders
+        file: site/content/decor.json
+        fields:
+          - name: placeholders
+            label: Placeholders (shown until you add a picture)
+            widget: object
+            fields:
+              - { name: photos, label: "Photo placeholders (homepage and About)", widget: boolean, default: true }
+              - { name: projectCovers, label: Coloured blocks on projects without a cover, widget: boolean, default: true }
+              - { name: galleryThumbs, label: Coloured blocks on gallery items without a picture, widget: boolean, default: true }
+          - name: icons
+            label: Decorative icons
+            hint: "Switch each one off, or pick a Lucide icon to use instead of the site artwork."
+            widget: object
+            fields:
+              - name: logo
+                label: "Logo next to your name"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: heroLock
+                label: "Homepage: padlock (top left)"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: heroBug
+                label: "Homepage: bug (top right)"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: heroStar
+                label: "Homepage: star (bottom)"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: heroSquiggle
+                label: "Homepage: squiggle (bottom right, wide screens)"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: heroShield
+                label: "Homepage: shield on your photo"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: credentials
+                label: "Badge icon on each certification"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: service1
+                label: "What I do: first card"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: service2
+                label: "What I do: second card"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: service3
+                label: "What I do: third card"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: contactKey
+                label: "Homepage: key on the contact box"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: projectCovers
+                label: "Projects without a cover picture"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: galleryThumbs
+                label: "Gallery items without a picture"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: projectsTitle
+                label: "Projects page title"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: blogTitle
+                label: "Blog page title"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: galleryTitle
+                label: "Gallery page title"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: publicationsTitle
+                label: "Publications page title"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+              - name: notFound
+                label: "Page not found (404)"
+                widget: object
+                collapsed: true
+                summary: "{{fields.icon}}"
+                fields:
+                  - { name: show, label: Show, widget: boolean, default: true }
+                  - { name: icon, label: Icon, widget: lucide, required: false, hint: "Leave empty to keep the site artwork." }
+
+      - name: timeline
+        label: Career timeline (About page)
+        file: site/content/timeline.json
+        fields:
+          - name: items
+            label: Timeline items
+            label_singular: Item
+            widget: list
+            summary: "{{fields.year}} · {{fields.title}}"
+            hint: "Newest first. Drag to reorder. A year marker appears whenever the year changes."
+            fields:
+              - { name: year, label: "Year (e.g. 2024 or 2022–2024)", widget: string }
+              - { name: type, label: Type, widget: select, options: [{ label: Work, value: work }, { label: Project, value: project }, { label: Certification, value: certification }, { label: Education, value: education }] }
+              - { name: title, label: Title, widget: string }
+              - { name: org, label: "Organisation or place (keep clients anonymous)", widget: string, required: false }
+              - { name: summary, label: Short summary, widget: string, required: false }
+              - { name: details, label: Details (shown when the card is opened), widget: text, required: false }
+              - { name: planned, label: "Planned (not started yet)", widget: boolean, default: false, hint: "Shows a 'Planned' label and a dashed card." }
 
       - name: cv
         label: CV
