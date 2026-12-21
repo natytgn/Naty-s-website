@@ -15,6 +15,14 @@ async function json(p) {
   try { return JSON.parse(await read(p)); } catch (e) { err(`${p} is not valid JSON: ${e.message}`); return null; }
 }
 
+async function checkViz(ref, where) {
+  const r = String(ref).replace(/^\//, '');
+  const path = /^[a-z0-9-]+\.json$/.test(r) ? `content/viz/${r}` : r;
+  if (!(await exists(path))) return err(`${where}: visual not found: ${ref}`);
+  const spec = await json(path);
+  if (spec && !['bar', 'line', 'table', 'timeline', 'beforeafter', 'architecture'].includes(spec.type)) err(`${path}: unknown type "${spec.type}"`);
+}
+
 const site = await json('content/site.json');
 const cv = await json('content/cv.json');
 const projects = (await json('content/projects.json'))?.projects ?? [];
@@ -28,6 +36,10 @@ for (const p of projects) {
   ids.add(p.id);
   if (p.clientName && !p.clientPermission) warn(`project "${p.id}": client name is set but hidden (permission not ticked)`);
   for (const key of ['cover']) if (p[key] && !(await exists(p[key].replace(/^\//, '')))) err(`project "${p.id}": ${key} file not found: ${p[key]}`);
+  if (p.cover && !p.coverAlt) warn(`project "${p.id}": cover picture has no description (alt text)`);
+  if (p.liveUrl && !/^https:\/\//.test(p.liveUrl)) err(`project "${p.id}": live site link must start with https://`);
+  if (p.liveUrl && !p.liveApproved) warn(`project "${p.id}": live site link is hidden until "client approved" is ticked`);
+  for (const v of p.visuals ?? []) await checkViz(v, `project "${p.id}"`);
 }
 ok(`${projects.length} projects, ${projects.filter((p) => p.featured).length} featured`);
 
@@ -35,6 +47,23 @@ const files = (await readdir(new URL('content/posts/', SITE))).filter((f) => f.e
 for (const id of published) if (!files.includes(id)) err(`posts.json lists "${id}" but content/posts/${id}.md does not exist`);
 const drafts = files.filter((f) => !published.includes(f));
 ok(`${published.length} published posts${drafts.length ? `, ${drafts.length} draft(s): ${drafts.join(', ')}` : ''}`);
+
+const gallery = (await json('content/gallery.json'))?.items ?? [];
+const gids = new Set();
+for (const g of gallery) {
+  if (!/^[a-z0-9-]+$/.test(g.id ?? '')) err(`gallery item "${g.title}" has an invalid id`);
+  if (gids.has(g.id)) err(`two gallery items share the id "${g.id}"`);
+  gids.add(g.id);
+  if (g.image && !g.imageAlt) warn(`gallery item "${g.id}": picture has no description (alt text)`);
+  if (g.visual) await checkViz(g.visual, `gallery item "${g.id}"`);
+}
+ok(`${gallery.length} gallery items (${gallery.filter((g) => g.sample).length} marked sample)`);
+for (const [k, a] of [['heroPhoto', 'heroPhotoAlt']]) if (site?.[k] && !site?.[a]) warn('homepage photo has no description (alt text)');
+if (site?.about?.photo && !site?.about?.photoAlt) warn('About photo has no description (alt text)');
+for (const id of published) {
+  const src = await read(`content/posts/${id}.md`).catch(() => '');
+  for (const m of src.matchAll(/```viz\s*\n([^\n]+)\n```/g)) await checkViz(m[1].trim(), `post "${id}"`);
+}
 
 const pdf = site?.cvPdf?.replace(/^\//, '') || 'cv.pdf';
 if (!(await exists(pdf))) err(`CV PDF not found: ${pdf}`);

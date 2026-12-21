@@ -1,4 +1,4 @@
-import { initPage, loadJSON, loadPosts, t, safeUrl, sticker, contactLinks, showError } from './site.js';
+import { initPage, loadJSON, loadPosts, t, safeUrl, sticker, contactLinks, showError, photoFrame } from './site.js';
 import { projectCard, postItem } from './cards.js';
 
 const ACCENT = { yellow: 'bg-yellow', blue: 'bg-blue', pink: 'bg-pink', teal: 'bg-teal' };
@@ -20,11 +20,16 @@ async function main() {
       .map((c) => `<li class="pill bg-card">${sticker('shield', 'w-5 h-5 text-teal')}${t(c)}</li>`)
       .join('');
 
+    document.getElementById('hero-photo').innerHTML = photoFrame(site.heroPhoto, site.heroPhotoAlt);
+    const about = site.about ?? {};
+    document.getElementById('home-about-photo').innerHTML = photoFrame(about.photo, about.photoAlt, 'max-w-[320px] w-full');
+    document.getElementById('home-about-intro').innerHTML = t(about.intro);
+
     document.getElementById('services').innerHTML = (site.services ?? [])
       .map(
         (s, i) => `
         <li class="card ${ACCENT[s.accent] ?? 'bg-card'} p-6 flex flex-col gap-3">
-          ${sticker(SERVICE_STICKER[i % 3], 'w-14 h-14 text-bg')}
+          ${sticker(SERVICE_STICKER[i % 3], 'w-14 h-14 text-bg wiggle')}
           <h3 class="text-h3">${t(s.title)}</h3>
           <p>${t(s.text)}</p>
         </li>`,

@@ -184,7 +184,11 @@ export async function markdown() {
   };
   const fence = md.renderer.rules.fence;
   // Let keyboard users scroll wide code blocks.
-  md.renderer.rules.fence = (...args) => fence(...args).replace('<pre>', '<pre tabindex="0">');
+  md.renderer.rules.fence = (tokens, i, ...rest) => {
+    // ```viz blocks become chart / interactive placeholders (see viz.js).
+    if (tokens[i].info.trim() === 'viz') return `<div class="viz-slot" data-viz="${esc(tokens[i].content.trim())}"></div>`;
+    return fence(tokens, i, ...rest).replace('<pre>', '<pre tabindex="0">');
+  };
   const linkOpen = md.renderer.rules.link_open ?? ((tokens, i, opts, env, self) => self.renderToken(tokens, i, opts));
   md.renderer.rules.link_open = (tokens, i, opts, env, self) => {
     const href = tokens[i].attrGet('href') ?? '';
@@ -202,6 +206,7 @@ export function setMeta({ title, description }) {
 const NAV = [
   ['projects.html', 'Projects', 'projects'],
   ['blog.html', 'Blog', 'blog'],
+  ['gallery.html', 'Gallery', 'gallery'],
   ['cv.html', 'CV', 'cv'],
   ['about.html', 'About', 'about'],
 ];
@@ -216,7 +221,7 @@ function renderHeader(site) {
   header.innerHTML = `
     <div class="container-site flex items-center justify-between gap-4 py-4">
       <a href="./" class="flex items-center gap-2 no-underline font-extrabold text-lg" aria-label="${esc(site.name)}, home">
-        ${sticker('terminal', 'w-9 h-9 text-yellow rot-n6')}
+        ${sticker('terminal', 'w-9 h-9 text-yellow rot-n6 wiggle')}
         <span>${t(site.name)}</span>
       </a>
       <button type="button" class="btn btn-sm md:hidden" aria-expanded="false" aria-controls="site-nav" id="nav-toggle">
@@ -283,4 +288,15 @@ export async function initPage() {
   renderHeader(site);
   renderFooter(site);
   return site;
+}
+
+/** A framed photo, or a clearly marked placeholder until a photo is uploaded in the CMS. */
+export function photoFrame(src, alt, cls = '') {
+  const url = safeUrl(src);
+  if (url) return `<div class="photo-frame ${cls}"><img src="${esc(url)}" alt="${esc(alt)}" decoding="async"></div>`;
+  return `
+    <div class="photo-frame ${cls} flex items-end justify-center">
+      ${sticker('person', 'w-[78%] h-[78%] text-yellow')}
+      <span class="absolute top-3 left-3 pill bg-card text-xs"><span class="todo">[TODO photo]</span></span>
+    </div>`;
 }

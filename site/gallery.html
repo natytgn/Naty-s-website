@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery & artifacts · Natnael</title>
+  <meta name="description" content="Charts, diagrams, interactive demos and pictures.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#FAF6F0">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/work-sans-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="module" src="assets/js/gallery.js"></script>
+</head>
+<body data-page="gallery" class="min-h-screen flex flex-col">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="relative border-b-2 border-ink"></header>
+  <main id="main" class="flex-1">
+    <div class="container-site py-12 md:py-16">
+      <div class="flex items-center gap-4">
+        <h1 class="text-h1">Gallery &amp; artifacts</h1>
+        <svg class="sticker w-12 h-12 text-yellow rot-12 hover-pop" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#star"></use></svg>
+      </div>
+      <p class="mt-3 text-lg max-w-[60ch]">Charts, diagrams, interactive demos and pictures from my work. Select one to open it.</p>
+      <div class="mt-8 flex flex-wrap gap-3" id="filters" role="group" aria-label="Filter the gallery"></div>
+      <p id="count" class="mt-4 text-sm text-muted" aria-live="polite"></p>
+      <ul id="gallery" class="mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-3"></ul>
+    </div>
+    <dialog id="viewer" class="gallery-dialog" aria-labelledby="viewer-title">
+      <div class="relative p-5 md:p-8">
+        <button type="button" id="viewer-close" class="btn btn-sm absolute top-4 right-4" aria-label="Close"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#x-lg"></use></svg></button>
+        <div id="viewer-body"></div>
+      </div>
+    </dialog>
+  </main>
+  <footer id="site-footer" class="border-t-2 border-ink"></footer>
+  <noscript><p class="container-site py-4">This site uses JavaScript to load its content. You can still <a class="link" href="cv.pdf">download the CV</a>.</p></noscript>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { mountVisuals } from './viz.js';
 import { initPage, loadText, loadJSON, idFromUrl, parseFrontMatter, markdown, t, esc, safeUrl, icon, formatDate, setMeta, showError } from './site.js';
 
 async function main() {
@@ -27,6 +28,7 @@ async function main() {
     out.querySelectorAll('.prose-calm p, .prose-calm li').forEach((el) => {
       if (el.innerHTML.includes('[TODO')) el.innerHTML = el.innerHTML.replace(/\[TODO[^\]]*\]/g, (m) => `<span class="todo">${m}</span>`);
     });
+    await mountVisuals(out);
   } catch (err) {
     showError(main, err);
   }

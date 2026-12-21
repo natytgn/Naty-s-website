@@ -1,0 +1,57 @@
+{
+  "type": "table",
+  "kind": "Comparison",
+  "sample": true,
+  "title": "Sample: comparing three ways to scan a CI pipeline",
+  "subtitle": "What each option covers out of the box.",
+  "columns": [
+    "Option A",
+    "Option B",
+    "Option C"
+  ],
+  "highlight": "Option B",
+  "rows": [
+    {
+      "label": "Dependency scanning",
+      "values": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "label": "Secret detection",
+      "values": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "label": "Container image scan",
+      "values": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "label": "Runs on pull requests",
+      "values": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "label": "Setup time",
+      "values": [
+        "Minutes",
+        "An hour",
+        "A day"
+      ]
+    }
+  ],
+  "source": "Illustrative comparison",
+  "note": "Sample data for layout only, not real results."
+}

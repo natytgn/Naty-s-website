@@ -111,8 +111,54 @@ collections:
                 fields:
                   - { name: label, label: Label, widget: string }
                   - { name: url, label: URL, widget: string, pattern: ["^https://", "Must start with https://"] }
+              - { name: liveUrl, label: Live site link (optional), widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
+              - { name: liveApproved, label: "Client approved showing the live site", widget: boolean, default: false, hint: "The 'Visit live site' button only appears when this is ticked and a link is filled in." }
+              - name: visuals
+                label: Visuals (charts or interactive figures)
+                widget: list
+                required: false
+                hint: "File names from site/content/viz, e.g. my-chart.json"
               - { name: cover, label: Cover picture, widget: image, required: false }
               - { name: coverAlt, label: Cover picture description (alt text), widget: string, required: false }
+
+  # ---------------------------------------------------------------- Gallery
+  - name: gallery
+    label: Gallery & artifacts
+    files:
+      - name: gallery
+        label: Gallery items
+        file: site/content/gallery.json
+        fields:
+          - name: items
+            label: Items
+            label_singular: Item
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { name: id, label: "ID (lowercase letters, numbers, dashes)", widget: string, pattern: ["^[a-z0-9-]+$", "Lowercase letters, numbers and dashes only"] }
+              - { name: title, label: Title, widget: string }
+              - name: type
+                label: Type
+                widget: select
+                options:
+                  - { label: Chart, value: chart }
+                  - { label: Interactive demo, value: interactive }
+                  - { label: Image, value: image }
+                  - { label: Artifact / link, value: artifact }
+              - { name: topics, label: Topics, widget: select, multiple: true, required: false, options: [AppSec, DevSecOps, Full-stack, Infrastructure, AI evals] }
+              - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD", required: false }
+              - { name: summary, label: One-line summary, widget: string, required: false }
+              - { name: image, label: "Picture (card thumbnail, or the larger view for images)", widget: image, required: false }
+              - { name: imageAlt, label: Picture description (alt text), widget: string, required: false }
+              - name: visual
+                label: Chart or demo data (JSON)
+                widget: file
+                required: false
+                media_folder: /site/content/viz
+                public_folder: /content/viz
+                hint: "Upload or pick a JSON file made from one of the sample-*.json templates."
+              - { name: link, label: "External link (optional, https)", widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
+              - { name: sample, label: This is sample data, widget: boolean, default: false }
 
   # ---------------------------------------------------------------- Site settings
   - name: settings
@@ -128,6 +174,8 @@ collections:
           - { name: role, label: Role line, widget: string }
           - { name: headline, label: Homepage headline, widget: string }
           - { name: intro, label: Homepage intro, widget: text }
+          - { name: heroPhoto, label: Homepage photo of you, widget: image, required: false, hint: "Portrait works best (4:5). Leave empty to show a placeholder." }
+          - { name: heroPhotoAlt, label: Homepage photo description (alt text), widget: string, required: false, hint: "e.g. 'Natnael smiling, standing in front of a whiteboard'" }
           - { name: credentials, label: Certifications shown as badges, widget: list }
           - name: services
             label: "What I do (3 cards)"
@@ -145,7 +193,7 @@ collections:
               - { name: title, label: Title, widget: string }
               - { name: intro, label: Intro, widget: text }
               - { name: body, label: Text, widget: markdown }
-              - { name: photo, label: Photo, widget: image, required: false }
+              - { name: photo, label: "Photo (also shown in the homepage About section)", widget: image, required: false }
               - { name: photoAlt, label: Photo description (alt text), widget: string, required: false }
           - name: contact
             label: Contact

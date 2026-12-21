@@ -19,13 +19,13 @@
   <main id="main" class="flex-1">
     <section class="relative overflow-hidden" aria-labelledby="hero-headline">
       <div aria-hidden="true">
-        <svg class="sticker absolute w-14 h-14 md:w-20 md:h-20 text-pink rot-n12 float left-[4%] top-6 md:top-10" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#lock"></use></svg>
-        <svg class="sticker absolute w-12 h-12 md:w-20 md:h-20 text-blue rot-12 float float-delay right-[4%] top-4 md:top-8" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#bug"></use></svg>
-        <svg class="sticker absolute hidden md:block w-12 h-12 text-yellow float float-slow left-[46%] bottom-6" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#star"></use></svg>
-        <svg class="sticker absolute hidden lg:block w-28 h-28 text-teal rot-6 right-[8%] bottom-2" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#squiggle"></use></svg>
+        <svg class="sticker absolute w-14 h-14 md:w-20 md:h-20 text-pink rot-n12 float hover-pop left-[4%] top-6 md:top-10" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#lock"></use></svg>
+        <svg class="sticker absolute w-12 h-12 md:w-20 md:h-20 text-blue rot-12 float float-delay hover-pop right-[4%] top-4 md:top-8" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#bug"></use></svg>
+        <svg class="sticker absolute hidden md:block w-12 h-12 text-yellow float float-slow hover-pop left-[46%] bottom-6" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#star"></use></svg>
+        <svg class="sticker absolute hidden lg:block w-28 h-28 text-teal rot-6 hover-pop right-[8%] bottom-2" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#squiggle"></use></svg>
       </div>
       <div class="container-site relative pt-16 pb-14 md:pt-24 md:pb-20">
-        <div class="card shadow-lg p-6 md:p-12 grid gap-10 lg:grid-cols-[1.4fr_1fr] items-center">
+        <div class="card shadow-lg p-6 md:p-12 grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
           <div>
             <p id="hero-name" class="font-extrabold text-lg">&nbsp;</p>
             <h1 id="hero-headline" class="text-display mt-3">&nbsp;</h1>
@@ -36,15 +36,16 @@
             </div>
             <ul id="hero-creds" class="mt-8 flex flex-wrap gap-2" aria-label="Certifications"></ul>
           </div>
-          <div class="relative">
-            <svg class="sticker absolute -top-8 -right-3 w-16 h-16 text-teal rot-12 z-10" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#shield"></use></svg>
-            <div class="rounded-[14px] border-2 border-ink bg-ink text-bg shadow-md overflow-hidden on-ink">
-              <div class="flex gap-2 px-4 py-3 border-b-2 border-bg/30" aria-hidden="true">
+          <div class="relative max-w-[340px] w-full mx-auto lg:max-w-none">
+            <svg class="sticker absolute -top-6 -right-3 w-14 h-14 text-teal rot-12 z-10 hover-pop" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#shield"></use></svg>
+            <div id="hero-photo"></div>
+            <div class="relative -mt-14 mr-6 ml-[-0.5rem] lg:ml-[-2.5rem] rounded-[14px] border-2 border-ink bg-ink text-bg shadow-md overflow-hidden on-ink">
+              <div class="flex gap-2 px-4 py-2.5 border-b-2 border-bg/30" aria-hidden="true">
                 <span class="w-3 h-3 rounded-full bg-pink"></span><span class="w-3 h-3 rounded-full bg-yellow"></span><span class="w-3 h-3 rounded-full bg-teal"></span>
               </div>
-              <div class="p-5 font-mono text-sm md:text-base leading-relaxed">
+              <div class="p-4 font-mono text-sm leading-relaxed">
                 <p><span class="text-yellow">$</span> whoami</p>
-                <p id="hero-role" class="mb-3"></p>
+                <p id="hero-role" class="mb-2"></p>
                 <p><span class="text-yellow">$</span> cat now.txt</p>
                 <p>Building AI evals with Inspect AI<span class="animate-pulse">_</span></p>
               </div>
@@ -73,6 +74,17 @@
         <a class="link font-extrabold inline-flex items-center gap-2" href="blog.html">All posts <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#arrow-right"></use></svg></a>
       </div>
       <ul id="latest" class="mt-4 card px-6"></ul>
+    </section>
+
+    <section class="container-site py-14" aria-labelledby="home-about-h">
+      <div class="grid gap-8 md:grid-cols-[320px_1fr] items-center">
+        <div id="home-about-photo" class="flex justify-center"></div>
+        <div>
+          <h2 id="home-about-h" class="text-h2">About me</h2>
+          <p id="home-about-intro" class="mt-3 text-lg max-w-[55ch]"></p>
+          <a class="btn mt-6" href="about.html">More about me <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#arrow-right"></use></svg></a>
+        </div>
+      </div>
     </section>
 
     <section id="contact" class="container-site py-14" aria-labelledby="contact-h">

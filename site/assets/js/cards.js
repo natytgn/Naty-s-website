@@ -11,7 +11,7 @@ export function projectCard(p, i = 0, level = 3) {
         ${
           cover
             ? `<img src="${esc(cover)}" alt="${esc(p.coverAlt)}" class="w-full aspect-[16/9] object-cover border-b-2 border-ink" loading="lazy" decoding="async">`
-            : `<div class="${accents[i % 3]} aspect-[16/9] border-b-2 border-ink flex items-center justify-center">${sticker(stickers[i % stickers.length], 'w-20 h-20 text-bg')}</div>`
+            : `<div class="${accents[i % 3]} aspect-[16/9] border-b-2 border-ink flex items-center justify-center">${sticker(stickers[i % stickers.length], 'w-20 h-20 text-bg wiggle')}</div>`
         }
         <div class="p-5 flex flex-col gap-3 flex-1">
           <div class="flex flex-wrap gap-2">${statusPill(p.status)}${(p.tags ?? []).map((tag) => `<span class="pill">${esc(tag)}</span>`).join('')}</div>

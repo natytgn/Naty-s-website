@@ -10,11 +10,13 @@ Only the `site/` folder is the website. Everything else in the repo is for you a
 
 ```
 site/                     ← the website (this folder is what Netlify or your host serves)
-  index.html, projects.html, project.html, blog.html, post.html, cv.html, about.html, 404.html
+  index.html, projects.html, project.html, blog.html, post.html, gallery.html, cv.html, about.html, 404.html
   cv.pdf                  CV download (replace with your own, or upload one in the CMS)
   content/
     site.json             homepage text, About page, contact links, CV PDF path
     projects.json         all projects
+    gallery.json          Gallery & artifacts items
+    viz/<name>.json       data for charts and interactive figures (sample-*.json are templates)
     cv.json               web CV
     posts.json            the list of published posts
     posts/<id>.md         one Markdown file per post
@@ -116,6 +118,52 @@ Rules the site follows:
 - Keep the security and network details general: no configurations, addresses, topology or credentials.
 - `featured: true` puts the project on the homepage (up to 3, ordered by `order`).
 
+## Live site link for a project
+
+Each project has an optional **Live site link** and a **Client approved showing the live site** checkbox, which is off by default.
+The "Visit live site" button only appears when the box is ticked **and** the link starts with `https://`. It opens in a new tab.
+
+## Charts and interactive figures
+
+There are six templates, each driven by a small JSON file in `site/content/viz/`:
+
+| Type | Template | What it shows |
+| --- | --- | --- |
+| `bar` | `sample-bar.json` | Horizontal bars, one can be highlighted |
+| `line` | `sample-line.json` | One or more lines over steps or dates |
+| `table` | `sample-table.json` | Comparison table, Yes/No cells, one highlighted column |
+| `timeline` | `sample-timeline.json` | Milestones in order |
+| `beforeafter` | `sample-beforeafter.json` | Two pictures with a drag slider |
+| `architecture` | `sample-architecture.json` | Clickable boxes and arrows; select a box for details |
+
+Every figure shows a type label, a title, a one-line subtitle, a source note, a "Download data" link and a text alternative ("Show the data as text"). On phones the architecture diagram turns into a list of buttons. Set `"sample": true` to show a **Sample data** badge.
+
+**Make a new one:** copy a `sample-*.json` file, rename it (lowercase, dashes), change the title, data and source, and set `"sample": false`. On the architecture diagram, `x` and `y` are each box's centre on an 800 × 440 canvas, and `kind` sets the colour (`user`, `edge`, `app`, `data`, `security`, `external`).
+
+**Use it in a blog post:** add a code block with the language `viz` and the file name:
+
+````markdown
+```viz
+my-chart.json
+```
+````
+
+**Use it on a project page:** add the file name to the project's **Visuals** list in the CMS.
+
+**Use it in the gallery:** pick or upload the JSON file in the gallery item's **Chart or demo data** field.
+
+`site/content/posts/sample-visuals.md` shows all six. Delete it, and remove it from Published posts, once you have your own.
+
+## Gallery & artifacts
+
+`gallery.html` shows cards you can filter by type (chart, interactive, image, artifact) and topic. Selecting a card opens a larger view: the picture, the live chart or demo, and an optional external link.
+Edit the items in the CMS under **Gallery & artifacts**. The starter items are all marked **Sample**.
+
+## Photos of you
+
+The homepage hero and the About section (on the homepage and the About page) show a placeholder marked `[TODO photo]` until you add a photo.
+In the CMS: **Site settings → Homepage, About and contact →** *Homepage photo of you* and *About page → Photo*. Fill in the description (alt text) for each. A portrait crop (4:5) works best.
+
 ## Pictures
 
 Upload pictures in the CMS. They are converted to WebP (at most 2000px, 5 MB per upload) and saved in `site/assets/uploads/`. Always fill in the picture description (alt text).
@@ -163,4 +211,5 @@ tar xzf sveltia-cms-*.tgz
 
 ## Credits
 
-Work Sans (SIL Open Font License), markdown-it (MIT), Bootstrap Icons (MIT), Sveltia CMS (MIT). The sticker artwork is original to this site.
+Work Sans (SIL Open Font License), markdown-it (MIT), Bootstrap Icons (MIT), Sveltia CMS (MIT). The sticker artwork and sample images are original to this site.
+If you use stock images (for example from Freepik), check the licence: many free licences require a visible credit.

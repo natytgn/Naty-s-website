@@ -1,3 +1,4 @@
+import { mountVisuals } from './viz.js';
 import { initPage, loadJSON, idFromUrl, t, esc, safeUrl, icon, statusPill, paragraphs, setMeta, showError, isTodo } from './site.js';
 
 const SECTIONS = [
@@ -31,17 +32,26 @@ async function main() {
       .map(([label, u]) => `<a class="btn btn-sm" href="${esc(u)}" rel="noopener noreferrer">${esc(label)} ${icon('box-arrow-up-right')}</a>`)
       .join('');
 
+    // "Live site" shows only when the client approved it AND a https link is set.
+    const live = p.liveApproved === true && /^https:\/\//i.test(p.liveUrl ?? '') ? safeUrl(p.liveUrl) : '';
+    const liveBtn = live
+      ? `<a class="btn btn-yellow" href="${esc(live)}" target="_blank" rel="noopener noreferrer">Visit live site ${icon('box-arrow-up-right')}<span class="sr-only">(opens in a new tab)</span></a>`
+      : '';
+    const visuals = (p.visuals ?? []).filter(Boolean);
+
     out.innerHTML = `
       <a class="link inline-flex items-center gap-2 text-sm" href="projects.html">${icon('arrow-left')} All projects</a>
       <header class="mt-6 flex flex-col gap-4">
         <div class="flex flex-wrap gap-2">${statusPill(p.status)}${(p.tags ?? []).map((tag) => `<span class="pill">${esc(tag)}</span>`).join('')}</div>
         <h1 class="text-h1">${t(p.title)}</h1>
         <p class="text-lg">${t(p.summary)}</p>
+        ${liveBtn ? `<div>${liveBtn}</div>` : ''}
       </header>
       ${cover ? `<img src="${esc(cover)}" alt="${esc(p.coverAlt)}" class="mt-8 w-full card object-cover" decoding="async">` : ''}
       <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_280px]">
         <div class="prose-calm">
           ${SECTIONS.map(([key, label]) => `<section><h2>${label}</h2>${paragraphs(p[key]) || '<p><span class="todo">[TODO]</span></p>'}</section>`).join('')}
+          ${visuals.length ? `<section><h2>Visuals</h2>${visuals.map((v) => `<div class="viz-slot" data-viz="${esc(v)}"></div>`).join('')}</section>` : ''}
         </div>
         <aside class="lg:order-none order-first">
           <dl class="card p-5 grid gap-4 text-sm">
@@ -54,6 +64,7 @@ async function main() {
           </dl>
         </aside>
       </div>`;
+    await mountVisuals(out);
   } catch (err) {
     showError(main, err);
   }

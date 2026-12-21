@@ -3,6 +3,8 @@
   "role": "DevSecOps · Application security · Full-stack",
   "headline": "I secure the pipeline and build the app.",
   "intro": "I work across DevSecOps, application security and full-stack development, from writing the code to hardening how it is built, shipped and run. Lately I'm digging into AI evals and benchmarks.",
+  "heroPhoto": "",
+  "heroPhotoAlt": "",
   "credentials": [
     "CompTIA CySA+",
     "Google Cybersecurity Certificate"

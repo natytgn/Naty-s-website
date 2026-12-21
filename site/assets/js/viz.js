@@ -1,0 +1,301 @@
+// Data visualisation and interactive templates.
+// Each figure reads a small JSON file (see site/content/viz/) and renders
+// with a title, a one-line takeaway, a source note and a text alternative.
+//
+// Use in a blog post:            ```viz
+//                                sample-bar.json
+//                                ```
+// Use in a project or gallery:   put the file name in the "Visuals" field.
+//
+// Types: bar, line, table, timeline, beforeafter, architecture.
+
+import { loadJSON, esc, t, safeUrl } from './site.js';
+
+const KIND = {
+  bar: 'Chart',
+  line: 'Chart',
+  table: 'Comparison',
+  timeline: 'Timeline',
+  beforeafter: 'Before and after',
+  architecture: 'Architecture',
+};
+const SERIES_COLORS = ['#232321', '#1F9E8F', '#FF90E8', '#8FA6EC', '#F8C944'];
+
+/** Turn "sample-bar.json" or "/content/viz/x.json" into a safe relative path, or ''. */
+export function vizPath(ref) {
+  const r = String(ref ?? '').trim().replace(/^\/+/, '');
+  if (/^[a-z0-9-]+\.json$/.test(r)) return `content/viz/${r}`;
+  if (/^(content\/viz|assets\/uploads)\/[A-Za-z0-9._-]+\.json$/.test(r)) return r;
+  return '';
+}
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const fmt = (v, unit = '') => `${Number(v).toLocaleString('en-GB', { maximumFractionDigits: 2 })}${unit ? `${unit.startsWith('%') ? '' : ' '}${unit}` : ''}`;
+
+function niceMax(max) {
+  if (max <= 0) return 1;
+  const pow = 10 ** Math.floor(Math.log10(max));
+  for (const step of [1, 2, 2.5, 5, 10]) if (step * pow >= max) return step * pow;
+  return 10 * pow;
+}
+
+function dataTable(head, rows) {
+  return `
+    <details class="viz-data mt-4">
+      <summary>Show the data as text</summary>
+      <div class="overflow-x-auto mt-3">
+        <table class="viz-table">
+          <thead><tr>${head.map((h) => `<th scope="col">${t(h)}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${t(c)}</th>` : `<td>${t(c)}</td>`)).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </details>`;
+}
+
+// ---------- Bar: horizontal, readable on phones ----------
+function bar(spec) {
+  const items = (spec.data ?? []).map((d) => ({ label: d.label, value: num(d.value), highlight: !!d.highlight }));
+  const max = niceMax(Math.max(...items.map((d) => d.value), 0));
+  const body = `
+    <ul class="viz-bars" role="list">
+      ${items
+        .map(
+          (d) => `
+        <li class="viz-bar-row">
+          <span class="viz-bar-label">${t(d.label)}</span>
+          <span class="viz-bar-track" aria-hidden="true"><span class="viz-bar-fill ${d.highlight ? 'is-highlight' : ''}" data-w="${(d.value / max) * 100}"></span></span>
+          <span class="viz-bar-value">${esc(fmt(d.value, spec.unit))}</span>
+        </li>`,
+        )
+        .join('')}
+    </ul>`;
+  return { body, alt: dataTable([spec.labelHeading ?? 'Item', spec.valueHeading ?? `Value${spec.unit ? ` (${spec.unit})` : ''}`], items.map((d) => [d.label, fmt(d.value)])) };
+}
+
+// ---------- Line: SVG, scales to the container ----------
+function line(spec) {
+  const series = (spec.series ?? []).map((s, i) => ({ name: s.name, color: SERIES_COLORS[i % SERIES_COLORS.length], points: (s.points ?? []).map((p) => ({ x: String(p.x), y: num(p.y) })) }));
+  const xs = [...new Set(series.flatMap((s) => s.points.map((p) => p.x)))];
+  const max = niceMax(Math.max(...series.flatMap((s) => s.points.map((p) => p.y)), 0));
+  const W = 640, H = 320, L = 48, R = 24, T = 16, B = 40;
+  const x = (v) => L + (xs.length < 2 ? 0 : (xs.indexOf(v) / (xs.length - 1)) * (W - L - R));
+  const y = (v) => T + (1 - v / max) * (H - T - B);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
+  const everyX = Math.ceil(xs.length / 6);
+  const label = `${spec.title ?? 'Line chart'}. ${spec.subtitle ?? ''}`.trim();
+  const svg = `
+    <svg viewBox="0 0 ${W} ${H}" class="viz-svg" role="img" aria-label="${esc(label)} Full data in the table below.">
+      ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="viz-grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="viz-axis">${esc(fmt(v))}</text>`).join('')}
+      ${xs.map((v, i) => (i % everyX === 0 || i === xs.length - 1 ? `<text x="${x(v)}" y="${H - 14}" text-anchor="middle" class="viz-axis">${esc(v)}</text>` : '')).join('')}
+      ${series
+        .map(
+          (s) => `
+        <polyline fill="none" stroke="${s.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${s.points.map((p) => `${x(p.x)},${y(p.y)}`).join(' ')}"/>
+        ${s.points.map((p) => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="4.5" fill="#fff" stroke="${s.color}" stroke-width="2.5"><title>${esc(s.name)}, ${esc(p.x)}: ${esc(fmt(p.y, spec.unit))}</title></circle>`).join('')}`,
+        )
+        .join('')}
+    </svg>`;
+  const legend = `<ul class="viz-legend" role="list">${series.map((s) => `<li><span class="viz-swatch" data-color="${s.color}"></span>${t(s.name)}</li>`).join('')}</ul>`;
+  const rows = xs.map((xv) => [xv, ...series.map((s) => { const p = s.points.find((q) => q.x === xv); return p ? fmt(p.y) : '–'; })]);
+  return { body: legend + svg + (spec.yLabel ? `<p class="viz-axis-note">${t(spec.yLabel)}${spec.unit ? ` (${esc(spec.unit)})` : ''}</p>` : ''), alt: dataTable([spec.xLabel ?? 'X', ...series.map((s) => s.name)], rows) };
+}
+
+// ---------- Comparison table ----------
+function table(spec) {
+  const cols = spec.columns ?? [];
+  const hi = cols.indexOf(spec.highlight);
+  const cell = (v) => (v === true ? '<span class="viz-yes">Yes</span>' : v === false ? '<span class="viz-no">No</span>' : t(v));
+  const body = `
+    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(spec.title ?? 'Comparison')}">
+      <table class="viz-table viz-compare">
+        <thead><tr><th scope="col"><span class="sr-only">Criterion</span></th>${cols.map((c, i) => `<th scope="col" class="${i === hi ? 'is-highlight' : ''}">${t(c)}</th>`).join('')}</tr></thead>
+        <tbody>${(spec.rows ?? []).map((r) => `<tr><th scope="row">${t(r.label)}</th>${(r.values ?? []).map((v, i) => `<td class="${i === hi ? 'is-highlight' : ''}">${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  return { body, alt: '' }; // a real table is already its own text alternative
+}
+
+// ---------- Timeline ----------
+function timeline(spec) {
+  const body = `
+    <ol class="viz-timeline">
+      ${(spec.events ?? [])
+        .map(
+          (e) => `
+        <li>
+          <p class="viz-tl-date">${t(e.date)}</p>
+          <p class="viz-tl-title">${t(e.title)}</p>
+          ${e.text ? `<p class="viz-tl-text">${t(e.text)}</p>` : ''}
+        </li>`,
+        )
+        .join('')}
+    </ol>`;
+  return { body, alt: '' }; // the list is already text
+}
+
+// ---------- Before / after slider ----------
+let uid = 0;
+function beforeafter(spec) {
+  const id = `ba-${++uid}`;
+  const b = spec.before ?? {}, a = spec.after ?? {};
+  const body = `
+    <div class="viz-ba" data-ba>
+      <img src="${esc(safeUrl(a.src))}" alt="${esc(a.alt)}" class="viz-ba-img" loading="lazy" decoding="async">
+      <div class="viz-ba-before" data-ba-before>
+        <img src="${esc(safeUrl(b.src))}" alt="${esc(b.alt)}" class="viz-ba-img" loading="lazy" decoding="async">
+      </div>
+      <span class="viz-ba-handle" data-ba-handle aria-hidden="true"></span>
+      <span class="viz-ba-tag viz-ba-tag-l">${t(b.label ?? 'Before')}</span>
+      <span class="viz-ba-tag viz-ba-tag-r">${t(a.label ?? 'After')}</span>
+    </div>
+    <label for="${id}" class="viz-ba-label">Drag or use the arrow keys to compare</label>
+    <input id="${id}" type="range" min="0" max="100" value="50" class="viz-ba-range" data-ba-range aria-valuetext="50% before">`;
+  const alt = `
+    <details class="viz-data mt-4"><summary>Describe both images</summary>
+      <dl class="mt-3 grid gap-2"><div><dt class="font-extrabold">${t(b.label ?? 'Before')}</dt><dd>${t(b.alt)}</dd></div><div><dt class="font-extrabold">${t(a.label ?? 'After')}</dt><dd>${t(a.alt)}</dd></div></dl>
+    </details>`;
+  return { body, alt, init: initBeforeAfter };
+}
+function initBeforeAfter(fig) {
+  const range = fig.querySelector('[data-ba-range]');
+  const box = fig.querySelector('[data-ba]');
+  const set = (v) => {
+    box.style.setProperty('--pos', `${v}%`);
+    range.setAttribute('aria-valuetext', `${v}% before`);
+  };
+  range.addEventListener('input', () => set(range.value));
+  set(range.value);
+}
+
+// ---------- Clickable architecture diagram ----------
+function architecture(spec) {
+  const nodes = (spec.nodes ?? []).filter((n) => /^[a-z0-9-]+$/i.test(n.id ?? ''));
+  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const edges = (spec.edges ?? []).filter((e) => byId[e.from] && byId[e.to]);
+  const W = spec.width ?? 800, H = spec.height ?? 440, NW = 150, NH = 58;
+  const fill = { user: '#FFFFFF', edge: '#F8C944', app: '#8FA6EC', data: '#FF90E8', security: '#1F9E8F', external: '#EFE9DF' };
+  // Clip an edge to the node rectangles so arrows touch the border.
+  const clip = (from, to) => {
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const s = Math.min(Math.abs((NW / 2 + 4) / (dx || 1e-6)), Math.abs((NH / 2 + 4) / (dy || 1e-6)));
+    return [from.x + dx * s, from.y + dy * s];
+  };
+  const svg = `
+    <svg viewBox="0 0 ${W} ${H}" class="viz-svg viz-arch" role="group" aria-label="${esc(spec.title ?? 'Architecture diagram')}. Select a component for details.">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#232321"/></marker></defs>
+      ${edges
+        .map((e) => {
+          const a = byId[e.from], b = byId[e.to];
+          const [x1, y1] = clip(a, b), [x2, y2] = clip(b, a);
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="viz-edge" marker-end="url(#arrow)"${e.both ? ' marker-start="url(#arrow)"' : ''}/>${
+            e.label
+              ? Math.abs(x2 - x1) < 2
+                ? `<text x="${x1 + 8}" y="${(y1 + y2) / 2 + 4}" text-anchor="start" class="viz-edge-label">${esc(e.label)}</text>`
+                : `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 8}" text-anchor="middle" class="viz-edge-label">${esc(e.label)}</text>`
+              : ''
+          }`;
+        })
+        .join('')}
+      ${nodes
+        .map(
+          (n) => `
+        <g class="viz-node" data-node="${esc(n.id)}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(n.label)}">
+          <rect x="${n.x - NW / 2 + 4}" y="${n.y - NH / 2 + 4}" width="${NW}" height="${NH}" rx="10" fill="#232321"/>
+          <rect x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="10" fill="${fill[n.kind] ?? '#FFFFFF'}" stroke="#232321" stroke-width="2.5" class="viz-node-box"/>
+          <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" class="viz-node-text">${esc(n.label)}</text>
+        </g>`,
+        )
+        .join('')}
+    </svg>`;
+  const list = `
+    <ul class="viz-arch-list" role="list" aria-label="Components">
+      ${nodes.map((n) => `<li><button type="button" class="chip" data-node="${esc(n.id)}" aria-pressed="false">${t(n.label)}</button></li>`).join('')}
+    </ul>`;
+  const body = `${svg}${list}<div class="viz-arch-panel" data-panel aria-live="polite"><p class="text-muted">Select a component to see what it does and how it connects.</p></div>`;
+  const rows = edges.map((e) => [byId[e.from].label, e.label ?? '', byId[e.to].label]);
+  const alt = `
+    <details class="viz-data mt-4"><summary>Describe the diagram as text</summary>
+      <ul class="mt-3 list-disc pl-5 space-y-1">${nodes.map((n) => `<li><strong>${t(n.label)}</strong>: ${t(n.detail ?? '')}</li>`).join('')}</ul>
+      ${rows.length ? `<p class="mt-3 font-extrabold">Connections</p><ul class="list-disc pl-5 space-y-1">${rows.map(([a, l, b]) => `<li>${t(a)} → ${t(b)}${l ? ` (${t(l)})` : ''}</li>`).join('')}</ul>` : ''}
+    </details>`;
+  return {
+    body,
+    alt,
+    init: (fig) => {
+      const panel = fig.querySelector('[data-panel]');
+      const select = (id) => {
+        const n = byId[id];
+        if (!n) return;
+        for (const el of fig.querySelectorAll('[data-node]')) el.setAttribute('aria-pressed', String(el.dataset.node === id));
+        const out = edges.filter((e) => e.from === id).map((e) => `${t(byId[e.to].label)}${e.label ? ` (${t(e.label)})` : ''}`);
+        const inc = edges.filter((e) => e.to === id).map((e) => `${t(byId[e.from].label)}${e.label ? ` (${t(e.label)})` : ''}`);
+        panel.innerHTML = `
+          <p class="font-extrabold text-lg">${t(n.label)}</p>
+          <p class="mt-1">${t(n.detail ?? '')}</p>
+          ${inc.length ? `<p class="mt-2 text-sm"><span class="font-extrabold">Receives from:</span> ${inc.join(', ')}</p>` : ''}
+          ${out.length ? `<p class="mt-1 text-sm"><span class="font-extrabold">Sends to:</span> ${out.join(', ')}</p>` : ''}`;
+      };
+      fig.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-node]');
+        if (el) select(el.dataset.node);
+      });
+      fig.addEventListener('keydown', (e) => {
+        const el = e.target.closest('g[data-node]');
+        if (el && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          select(el.dataset.node);
+        }
+      });
+    },
+  };
+}
+
+const RENDER = { bar, line, table, timeline, beforeafter, architecture };
+
+/** Render one spec object into a <figure>. */
+export function renderSpec(spec, src = '') {
+  const fn = RENDER[spec?.type];
+  if (!fn) return `<figure class="viz card p-5"><p>Unknown visual type.</p></figure>`;
+  const out = fn(spec);
+  const source = [spec.source ? `Source: ${t(spec.source)}` : '', spec.note ? t(spec.note) : ''].filter(Boolean).join(' · ');
+  return `
+    <figure class="viz card" data-viz-type="${esc(spec.type)}">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="eyebrow">${esc(spec.kind ?? KIND[spec.type])}</span>
+        ${spec.sample ? '<span class="pill viz-sample">Sample data</span>' : ''}
+      </div>
+      <p class="viz-title">${t(spec.title)}</p>
+      ${spec.subtitle ? `<p class="viz-subtitle">${t(spec.subtitle)}</p>` : ''}
+      <div class="viz-body">${out.body}</div>
+      ${source || src ? `<figcaption class="viz-caption">${source}${src ? `${source ? ' · ' : ''}<a class="link" href="${esc(src)}" download>Download data (JSON)</a>` : ''}</figcaption>` : ''}
+      ${out.alt}
+    </figure>`;
+}
+
+function hydrate(fig, spec) {
+  for (const el of fig.querySelectorAll('[data-w]')) el.style.width = `${Math.max(0, Math.min(100, Number(el.dataset.w)))}%`;
+  for (const el of fig.querySelectorAll('[data-color]')) el.style.background = el.dataset.color;
+  RENDER[spec.type]?.(spec).init?.(fig);
+}
+
+/** Replace every [data-viz] placeholder inside `root` with its rendered figure. */
+export async function mountVisuals(root = document) {
+  const slots = [...root.querySelectorAll('[data-viz]')];
+  await Promise.all(
+    slots.map(async (slot) => {
+      const path = vizPath(slot.dataset.viz);
+      if (!path) {
+        slot.innerHTML = '<p class="todo">[TODO] Visual file name not recognised</p>';
+        return;
+      }
+      try {
+        const spec = await loadJSON(path);
+        slot.innerHTML = renderSpec(spec, path);
+        hydrate(slot.querySelector('figure'), spec);
+      } catch (err) {
+        console.error(err);
+        slot.innerHTML = `<p class="todo">[TODO] Could not load ${esc(path)}</p>`;
+      }
+    }),
+  );
+}
