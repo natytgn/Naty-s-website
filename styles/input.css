@@ -456,7 +456,7 @@ body {
   --color-bg: #141416; --color-card: #1f1f23; --color-ink: #f3efe7; --color-muted: #b9b4aa;
   --color-surface: #2a2a30; --color-line: #3a3a42; --color-highlight: #3d3520;
   --color-yellow: #f8c944; --color-blue: #8fa6ec; --color-pink: #ff90e8; --color-teal: #2bb3a3;
-  --color-on-accent: #141416; --color-shadow: #000000;
+  --color-on-accent: #141416; --color-shadow: #f3efe7; /* light shadows in dark mode */
   --color-s1: #f3efe7; --color-s2: #2bb3a3; --color-s3: #ff90e8; --color-s4: #8fa6ec; --color-s5: #f8c944; --color-s6: #a9a59c;
   --color-c1: #6f8cf2; --color-c2: #e76624; --color-c3: #1fae9c;
   color-scheme: dark;
@@ -474,7 +474,7 @@ body {
   --color-bg: #1c1924; --color-card: #262130; --color-ink: #f1ecf7; --color-muted: #bdb5ca;
   --color-surface: #302a3b; --color-line: #443d52; --color-highlight: #4a4020;
   --color-yellow: #f6dc8a; --color-blue: #b5c4f7; --color-pink: #f7bfe8; --color-teal: #9fded3;
-  --color-on-accent: #1c1924; --color-shadow: #0c0a10;
+  --color-on-accent: #1c1924; --color-shadow: #f1ecf7;
   --color-s1: #f1ecf7; --color-s2: #6fd1c1; --color-s3: #f29bd8; --color-s4: #a3b4f5; --color-s5: #f0c66b; --color-s6: #a59fb0;
 }
 
@@ -511,7 +511,7 @@ body {
 [data-theme="comic"][data-mode="dark"] {
   --color-bg: #17141f; --color-card: #241f2e; --color-ink: #fff6df; --color-muted: #c9bfae;
   --color-surface: #2f2939; --color-line: #463e52; --color-highlight: #4a3d16;
-  --color-on-accent: #121212; --color-shadow: #000000; --color-dot: #2a2433;
+  --color-on-accent: #121212; --color-shadow: #fff6df; --color-dot: #2a2433;
   --color-s1: #fff6df; --color-s2: #2bc8a8; --color-s3: #ff7fbd; --color-s4: #7cbcff; --color-s5: #ffd83d; --color-s6: #b0a89b;
   --color-c1: #6f8cf2; --color-c2: #e76624; --color-c3: #1fae9c;
 }
