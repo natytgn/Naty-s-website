@@ -9,6 +9,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#FAF6F0">
   <meta name="robots" content="noindex">
+  <!-- Netlify shows this page at any missing address (e.g. /a/b/c), so resolve links from the site root. -->
+  <base href="/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <script src="assets/js/theme-init.js"></script>
   <link rel="preload" href="assets/fonts/work-sans-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,12 +21,33 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header id="site-header" class="relative border-b-2 border-ink"></header>
   <main id="main" class="flex-1">
-    <div class="container-site py-20 flex flex-col items-start gap-6">
-      <svg class="sticker w-24 h-24 text-pink rot-n12" data-decor="notFound" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="assets/img/stickers.svg#bug"></use></svg>
-      <h1 class="text-h1">404: nothing here</h1>
-      <p class="text-lg">That page doesn't exist, or it moved.</p>
-      <a class="btn btn-yellow" href="./">Go home</a>
-    </div>
+    <section class="container-site err" aria-labelledby="err-h">
+      <div class="err-text">
+        <p class="err-eyebrow">Error 404</p>
+        <h1 id="err-h" class="text-h1 mt-4">This page isn't here.</h1>
+        <p class="text-lg mt-4 max-w-[46ch]">The link may be old, or the address has a typo. Nothing is broken on your side.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="btn btn-yellow" href="./"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#house"></use></svg> Go home</a>
+          <a class="btn" href="projects.html">Projects</a>
+          <a class="btn" href="blog.html">Blog</a>
+          <button type="button" class="btn" id="err-report">Report this link</button>
+        </div>
+      </div>
+      <div class="err-art" aria-hidden="true">
+        <p class="err-big">404</p>
+        <svg class="sticker err-sticker w-20 h-20 text-pink rot-n12" data-decor="notFound" viewBox="0 0 100 100" focusable="false"><use href="assets/img/stickers.svg#bug"></use></svg>
+        <div class="err-term on-ink">
+          <div class="err-term-bar"><span class="bg-pink"></span><span class="bg-yellow"></span><span class="bg-teal"></span></div>
+          <div class="err-term-body">
+            <p><span class="text-yellow">$</span> curl -I <span id="err-path">/this-page</span></p>
+            <p>HTTP/2 <span class="text-pink">404</span> Not Found</p>
+            <p><span class="text-yellow">$</span> ls ./this-page</p>
+            <p>No such file or directory</p>
+            <p><span class="text-yellow">$</span> cd ~<span class="err-cursor">_</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <footer id="site-footer" class="border-t-2 border-ink"></footer>
   <noscript><p class="container-site py-4">This site uses JavaScript to load its content. You can still <a class="link" href="cv.pdf">download the CV</a>.</p></noscript>

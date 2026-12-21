@@ -26,6 +26,12 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-cache"
 
+# The service worker (offline page) must update straight away.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 # Content changes should show up straight away.
 [[headers]]
   for = "/content/*"

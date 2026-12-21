@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>You're offline</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="robots" content="noindex">
+  <!-- Shown by the service worker (sw.js) for any page when there is no connection. -->
+  <base href="/">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script src="assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="module" src="assets/js/offline.js"></script>
+</head>
+<body data-page="offline" class="min-h-screen flex flex-col">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="border-b-2 border-ink">
+    <div class="container-site flex items-center justify-between gap-4 py-4">
+      <a class="font-extrabold text-lg no-underline flex items-center gap-2" href="./"><svg class="icon w-6 h-6" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#house"></use></svg> Home</a>
+      <button type="button" class="mode-toggle" id="mode-toggle"></button>
+    </div>
+  </header>
+  <main id="main" class="flex-1">
+    <section class="container-site err" aria-labelledby="err-h">
+      <div class="err-text">
+        <p class="err-eyebrow">No connection</p>
+        <h1 id="err-h" class="text-h1 mt-4">You're offline.</h1>
+        <p class="text-lg mt-4 max-w-[46ch]">Check your Wi-Fi or mobile data. This page reloads by itself as soon as you're back online.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <button type="button" class="btn btn-yellow" id="retry"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/img/icons.svg#refresh-cw"></use></svg> Try again</button>
+        </div>
+        <p class="mt-4 text-muted" id="retry-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="err-art" aria-hidden="true">
+        <div class="err-badge"><svg class="icon" focusable="false"><use href="assets/img/icons.svg#wifi-off"></use></svg></div>
+        <div class="err-term on-ink">
+          <div class="err-term-bar"><span class="bg-pink"></span><span class="bg-yellow"></span><span class="bg-teal"></span></div>
+          <div class="err-term-body">
+            <p><span class="text-yellow">$</span> ping this-site</p>
+            <p>ping: <span class="text-pink">network is unreachable</span></p>
+            <p><span class="text-yellow">$</span> wait --until online<span class="err-cursor">_</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

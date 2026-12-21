@@ -10,7 +10,8 @@ Only the `site/` folder is the website. Everything else in the repo is for you a
 
 ```
 site/                     ← the website (this folder is what Netlify or your host serves)
-  index.html, projects.html, project.html, blog.html, post.html, gallery.html, publications.html, cv.html, about.html, 404.html
+  index.html, projects.html, project.html, blog.html, post.html, gallery.html, publications.html, cv.html, about.html, 404.html, offline.html
+  sw.js                   service worker: shows offline.html when there's no connection
   cv.pdf                  CV download, made from the CV page (npm run cv:pdf)
   content/
     site.json             homepage text, About page, contact links, CV PDF path
@@ -202,6 +203,12 @@ If you upload your own PDF in the CMS (**CV PDF**), the download button uses tha
 
 `gallery.html` shows cards you can filter by type (chart, interactive, image, artifact) and topic. Selecting a card opens a larger view: the picture, the live chart or demo, and an optional external link.
 Edit the items in the CMS under **Gallery & artifacts**. The starter items are all marked **Sample**.
+
+## 404 and offline pages
+
+`404.html` shows for any address that doesn't exist (Netlify does this automatically; on shared hosting `.htaccess` sets it). It shows the address that wasn't found, links home, and **Report this link** opens the Feedback form with the broken address filled in.
+
+`offline.html` shows when a visitor has no connection. A small service worker (`sw.js`) keeps only that page and its styles on the visitor's device. It doesn't cache your pages or content, so people always get the latest version when online. The page reloads by itself when the connection returns. Its saved copy refreshes whenever those files load. If you add or rename a file the offline page uses, list it in `sw.js` and change `VERSION` there.
 
 ## Publications
 

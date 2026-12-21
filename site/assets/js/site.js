@@ -382,6 +382,11 @@ export function showError(el, err) {
 }
 
 /** Call once per page: renders header + footer and returns site settings. */
+// Offline page: a small service worker shows offline.html when there's no connection.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url)).catch(() => {}));
+}
+
 export async function initPage() {
   const [site, decor] = await Promise.all([loadJSON('content/site.json'), loadJSON('content/decor.json').catch(() => null)]);
   if (decor) DECOR = decor;

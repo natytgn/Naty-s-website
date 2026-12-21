@@ -39,6 +39,9 @@ const UI = {
   moon: 'moon',
   'chevron-down': 'chevron-down',
   'circle-alert': 'circle-alert',
+  house: 'house',
+  'refresh-cw': 'refresh-cw',
+  'wifi-off': 'wifi-off',
   // career timeline
   'tl-work': 'briefcase',
   'tl-project': 'rocket',
