@@ -1,0 +1,42 @@
+{
+  "name": "Natnael [TODO surname]",
+  "role": "DevSecOps · Application security · Full-stack",
+  "headline": "I secure the pipeline and build the app.",
+  "intro": "I work across DevSecOps, application security and full-stack development, from writing the code to hardening how it is built, shipped and run. Lately I'm digging into AI evals and benchmarks.",
+  "credentials": [
+    "CompTIA CySA+",
+    "Google Cybersecurity Certificate"
+  ],
+  "services": [
+    {
+      "title": "DevSecOps",
+      "text": "Security checks built into CI/CD, so problems are caught before they ship.",
+      "accent": "yellow"
+    },
+    {
+      "title": "Application security",
+      "text": "Threat modelling, secure code review and fixing what attackers would find first.",
+      "accent": "blue"
+    },
+    {
+      "title": "Full-stack development",
+      "text": "Web apps and internal systems, built end to end with security in from day one.",
+      "accent": "pink"
+    }
+  ],
+  "cvPdf": "cv.pdf",
+  "about": {
+    "title": "About me",
+    "intro": "I'm Natnael. I build software and make it harder to break.",
+    "body": "I work across DevSecOps, application security and full-stack development. I hold the CompTIA CySA+ and the Google Cybersecurity Certificate, and I'm growing into AI evals and benchmarks, currently building evaluations with Inspect AI.\n\n[TODO] A short paragraph on your background: where you started, the kind of teams and organisations you've worked with, and what you enjoy most.\n\n[TODO] A short paragraph on what you're looking for next: roles, freelance work, research collaborations or fellowships.",
+    "photo": "",
+    "photoAlt": ""
+  },
+  "contact": {
+    "blurb": "Hiring, a freelance project, or research on AI evals? I'd like to hear about it.",
+    "email": "[TODO email]",
+    "github": "[TODO GitHub URL]",
+    "linkedin": "[TODO LinkedIn URL]",
+    "telegram": "[TODO Telegram URL]"
+  }
+}

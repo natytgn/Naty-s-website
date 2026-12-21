@@ -1,0 +1,151 @@
+{
+  "projects": [
+    {
+      "id": "thin-client-network",
+      "title": "Multi-site thin client network",
+      "summary": "A thin client network of 130 machines across 5 sub-city libraries.",
+      "status": "todo",
+      "featured": true,
+      "order": 1,
+      "tags": [
+        "Infrastructure"
+      ],
+      "clientLabel": "A city library system",
+      "clientName": "",
+      "clientPermission": false,
+      "role": "[TODO] Your role on this project.",
+      "problem": "[TODO] What the libraries needed and why.",
+      "approach": "[TODO] How you planned and rolled it out across the 5 sites. Keep it high level: no topology, addresses or hardware details.",
+      "security": "[TODO] The security measures in general terms (for example: how machines are kept clean between users). No configurations.",
+      "result": "[TODO] What changed for staff and visitors. Only real, confirmed numbers.",
+      "stack": [],
+      "period": "[TODO]",
+      "links": [],
+      "cover": "",
+      "coverAlt": ""
+    },
+    {
+      "id": "e-learning-platform",
+      "title": "E-learning platform",
+      "summary": "[TODO] One line on who it's for and what it does.",
+      "status": "todo",
+      "featured": true,
+      "order": 2,
+      "tags": [
+        "Full-stack"
+      ],
+      "clientLabel": "[TODO] Anonymous label, e.g. 'An education provider'",
+      "clientName": "",
+      "clientPermission": false,
+      "role": "[TODO]",
+      "problem": "[TODO]",
+      "approach": "[TODO]",
+      "security": "[TODO]",
+      "result": "[TODO]",
+      "stack": [],
+      "period": "[TODO]",
+      "links": [],
+      "cover": "",
+      "coverAlt": ""
+    },
+    {
+      "id": "inspect-ai-evals",
+      "title": "AI evals with Inspect AI",
+      "summary": "Building evaluations and benchmarks for language models with the Inspect AI framework.",
+      "status": "in-progress",
+      "featured": true,
+      "order": 3,
+      "tags": [
+        "AI evals"
+      ],
+      "clientLabel": "Personal research",
+      "clientName": "",
+      "clientPermission": false,
+      "role": "[TODO]",
+      "problem": "[TODO] What you want to measure and why it matters.",
+      "approach": "[TODO] Datasets, solvers and scorers you're using.",
+      "security": "[TODO] How you handle sandboxing, model access keys and data.",
+      "result": "In progress. Results will be added here when they're ready.",
+      "stack": [
+        "Inspect AI",
+        "Python"
+      ],
+      "period": "[TODO] start – present",
+      "links": [],
+      "cover": "",
+      "coverAlt": ""
+    },
+    {
+      "id": "library-management",
+      "title": "Library management system",
+      "summary": "[TODO] One line on what it does.",
+      "status": "todo",
+      "featured": false,
+      "order": 4,
+      "tags": [
+        "Full-stack"
+      ],
+      "clientLabel": "[TODO] Anonymous label",
+      "clientName": "",
+      "clientPermission": false,
+      "role": "[TODO]",
+      "problem": "[TODO]",
+      "approach": "[TODO]",
+      "security": "[TODO]",
+      "result": "[TODO]",
+      "stack": [],
+      "period": "[TODO]",
+      "links": [],
+      "cover": "",
+      "coverAlt": ""
+    },
+    {
+      "id": "nonprofit-revenue-data",
+      "title": "Revenue and data management for a non-profit",
+      "summary": "[TODO] One line on what it does.",
+      "status": "todo",
+      "featured": false,
+      "order": 5,
+      "tags": [
+        "Full-stack"
+      ],
+      "clientLabel": "A non-profit organisation",
+      "clientName": "",
+      "clientPermission": false,
+      "role": "[TODO]",
+      "problem": "[TODO]",
+      "approach": "[TODO]",
+      "security": "[TODO]",
+      "result": "[TODO]",
+      "stack": [],
+      "period": "[TODO]",
+      "links": [],
+      "cover": "",
+      "coverAlt": ""
+    },
+    {
+      "id": "pharmacy-internal-systems",
+      "title": "Pharmacy internal systems",
+      "summary": "[TODO] One line on what it does.",
+      "status": "todo",
+      "featured": false,
+      "order": 6,
+      "tags": [
+        "Full-stack"
+      ],
+      "clientLabel": "A pharmacy",
+      "clientName": "",
+      "clientPermission": false,
+      "role": "[TODO]",
+      "problem": "[TODO]",
+      "approach": "[TODO]",
+      "security": "[TODO]",
+      "result": "[TODO]",
+      "stack": [],
+      "period": "[TODO]",
+      "links": [],
+      "cover": "",
+      "coverAlt": ""
+    }
+  ]
+}

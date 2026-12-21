@@ -1,0 +1,32 @@
+# Netlify settings. There is no build step: Netlify publishes the "site"
+# folder exactly as it is. Nothing outside "site" (README, styles source,
+# package.json, node_modules, hosting templates) is ever published.
+[build]
+  publish = "site"
+  command = ""
+
+# Security headers for every page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # The full Content Security Policy is a <meta> tag in each HTML file (the
+    # CMS page has its own, looser one). This header adds what a meta tag can't.
+    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    Strict-Transport-Security = "max-age=31536000"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# The CMS page: keep it out of search engines.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
+
+# Content changes should show up straight away.
+[[headers]]
+  for = "/content/*"
+  [headers.values]
+    Cache-Control = "no-cache"

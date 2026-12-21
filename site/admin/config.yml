@@ -1,0 +1,210 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Sveltia CMS configuration. Open /admin/ on the live site (or locally) to edit content.
+# Docs: https://sveltiacms.app/docs
+
+backend:
+  name: github
+  repo: natytgn/Naty-s-website
+  branch: main
+  # Sign in with a fine-grained personal access token (Contents: read & write,
+  # this repository only). See README.md > "Editing with the CMS".
+
+# Every save is committed straight to main and GitHub Pages republishes the site.
+publish_mode: simple
+
+# Uploaded pictures go here. Paths are written as /assets/uploads/<file>;
+# the site's JavaScript turns them into relative paths automatically.
+media_folder: site/assets/uploads
+public_folder: /assets/uploads
+
+media_libraries:
+  default:
+    config:
+      max_file_size: 5000000 # bytes (5 MB)
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2000
+          height: 2000
+        svg:
+          optimize: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ---------------------------------------------------------------- Blog posts
+  - name: posts
+    label: Blog posts
+    label_singular: Blog post
+    description: >-
+      Each post is a Markdown file. A new post stays a draft until you add it
+      under "Site settings > Published posts".
+    folder: site/content/posts
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    identifier_field: title
+    summary: "{{title}} ({{date}})"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Short description, widget: string, required: false, hint: "One sentence. Shown in the post list and in search results." }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated, e.g. security, ci" }
+      - { name: cover, label: Cover picture, widget: image, required: false }
+      - { name: coverAlt, label: Cover picture description (alt text), widget: string, required: false, hint: "Describe the picture for screen readers. Needed if you add a cover." }
+      - { name: body, label: Post, widget: markdown }
+
+  # ---------------------------------------------------------------- Projects
+  - name: projects
+    label: Projects
+    files:
+      - name: projects
+        label: Projects
+        file: site/content/projects.json
+        fields:
+          - name: projects
+            label: Projects
+            label_singular: Project
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { name: id, label: "ID (used in the link, e.g. e-learning-platform)", widget: string, pattern: ["^[a-z0-9-]+$", "Lowercase letters, numbers and dashes only"] }
+              - { name: title, label: Title, widget: string }
+              - { name: summary, label: One-line summary, widget: string }
+              - name: status
+                label: Status
+                widget: select
+                default: todo
+                options:
+                  - { label: "Not confirmed yet (shows a TODO)", value: todo }
+                  - { label: In progress, value: in-progress }
+                  - { label: Shipped, value: shipped }
+                  - { label: Archived, value: archived }
+              - { name: featured, label: Show on homepage, widget: boolean, default: false }
+              - { name: order, label: "Order (lower comes first)", widget: number, value_type: int, default: 100 }
+              - name: tags
+                label: Areas
+                widget: select
+                multiple: true
+                required: false
+                options: [AppSec, DevSecOps, Full-stack, Infrastructure, AI evals]
+              - { name: clientLabel, label: "Who it was for (anonymous, e.g. 'A non-profit')", widget: string }
+              - { name: clientName, label: Real client name, widget: string, required: false, hint: "Only shown on the site if the box below is ticked." }
+              - { name: clientPermission, label: "I have permission to publish the client name", widget: boolean, default: false }
+              - { name: role, label: My role, widget: text }
+              - { name: problem, label: The problem, widget: text }
+              - { name: approach, label: Approach, widget: text }
+              - { name: security, label: "Security measures (general terms, no configurations)", widget: text }
+              - { name: result, label: "Result (real, confirmed numbers only)", widget: text }
+              - { name: stack, label: Stack, widget: list, required: false, hint: "Comma-separated" }
+              - { name: period, label: "When (e.g. 2023 or 2023–2024)", widget: string }
+              - name: links
+                label: Links
+                widget: list
+                required: false
+                fields:
+                  - { name: label, label: Label, widget: string }
+                  - { name: url, label: URL, widget: string, pattern: ["^https://", "Must start with https://"] }
+              - { name: cover, label: Cover picture, widget: image, required: false }
+              - { name: coverAlt, label: Cover picture description (alt text), widget: string, required: false }
+
+  # ---------------------------------------------------------------- Site settings
+  - name: settings
+    label: Site settings
+    editor:
+      preview: false
+    files:
+      - name: site
+        label: Homepage, About and contact
+        file: site/content/site.json
+        fields:
+          - { name: name, label: Your name, widget: string }
+          - { name: role, label: Role line, widget: string }
+          - { name: headline, label: Homepage headline, widget: string }
+          - { name: intro, label: Homepage intro, widget: text }
+          - { name: credentials, label: Certifications shown as badges, widget: list }
+          - name: services
+            label: "What I do (3 cards)"
+            widget: list
+            max: 3
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text }
+              - { name: accent, label: Colour, widget: select, options: [yellow, blue, pink, teal] }
+          - { name: cvPdf, label: CV PDF, widget: file, hint: "Upload your CV as a PDF." }
+          - name: about
+            label: About page
+            widget: object
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: intro, label: Intro, widget: text }
+              - { name: body, label: Text, widget: markdown }
+              - { name: photo, label: Photo, widget: image, required: false }
+              - { name: photoAlt, label: Photo description (alt text), widget: string, required: false }
+          - name: contact
+            label: Contact
+            widget: object
+            fields:
+              - { name: blurb, label: Contact text, widget: text }
+              - { name: email, label: Email, widget: string }
+              - { name: github, label: GitHub URL, widget: string }
+              - { name: linkedin, label: LinkedIn URL, widget: string }
+              - { name: telegram, label: Telegram URL, widget: string }
+
+      - name: cv
+        label: CV
+        file: site/content/cv.json
+        fields:
+          - { name: headline, label: Headline, widget: string }
+          - { name: summary, label: Summary, widget: text }
+          - name: experience
+            label: Experience
+            widget: list
+            summary: "{{fields.role}} · {{fields.organisation}}"
+            fields:
+              - { name: role, label: Role, widget: string }
+              - { name: organisation, label: "Organisation (or an anonymous label)", widget: string }
+              - { name: period, label: Period, widget: string }
+              - { name: points, label: What you did, widget: list }
+          - name: education
+            label: Education
+            widget: list
+            fields:
+              - { name: title, label: Degree or programme, widget: string }
+              - { name: school, label: School, widget: string }
+              - { name: period, label: Period, widget: string }
+          - name: certifications
+            label: Certifications
+            widget: list
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: issuer, label: Issuer, widget: string }
+              - { name: year, label: Year, widget: string }
+              - { name: url, label: Credential link, widget: string, required: false }
+          - name: skills
+            label: Skills
+            widget: list
+            fields:
+              - { name: group, label: Group, widget: string }
+              - { name: items, label: Skills, widget: list }
+
+      - name: published
+        label: Published posts
+        file: site/content/posts.json
+        fields:
+          - name: posts
+            label: Published posts
+            hint: Posts listed here appear on the blog. Leave a post off the list to keep it as a draft.
+            widget: relation
+            collection: posts
+            search_fields: [title]
+            display_fields: [title]
+            value_field: "{{slug}}"
+            multiple: true
+            required: false
