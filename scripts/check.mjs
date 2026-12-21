@@ -83,17 +83,25 @@ for (const [i, it] of tl.entries()) {
 }
 ok(`${tl.length} timeline items (${tl.filter((x) => x.planned).length} planned)`);
 
-const pubs = (await json('content/publications.json'))?.publications ?? [];
-const pids = new Set();
-for (const p of pubs) {
-  if (!/^[a-z0-9-]+$/.test(p.id ?? '')) err(`publication "${p.title}" has an invalid id`);
-  if (pids.has(p.id)) err(`two publications share the id "${p.id}"`);
-  pids.add(p.id);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date ?? '')) warn(`publication "${p.id}": date should look like 2026-05-31`);
-  if (p.pdf && !/^https:/.test(p.pdf) && !(await exists(p.pdf.replace(/^\//, '')))) err(`publication "${p.id}": PDF not found: ${p.pdf}`);
-  if (p.code && !/^https:\/\//.test(p.code)) err(`publication "${p.id}": code link must start with https://`);
+// Publications: one Markdown file each, listed in publications.json when published.
+const pubList = (await json('content/publications.json'))?.publications;
+if (pubList && !Array.isArray(pubList)) err('publications.json: "publications" should be a list of file names');
+const pubIds = Array.isArray(pubList) ? pubList : [];
+const pubFiles = (await readdir(new URL('content/publications/', SITE)).catch(() => [])).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+const front = (src) => Object.fromEntries([...(src.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '').matchAll(/^([A-Za-z0-9_]+):[ \t]*(.*)$/gm)].map(([, k, v]) => [k, v.trim().replace(/^(["'])(.*)\1$/, '$2')]));
+const pubSrc = {};
+for (const id of pubIds) {
+  if (!pubFiles.includes(id)) { err(`publications.json lists "${id}" but content/publications/${id}.md does not exist`); continue; }
+  const src = (pubSrc[id] = await read(`content/publications/${id}.md`));
+  const p = front(src);
+  if (!p.title) err(`publication "${id}": missing title`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date ?? '')) warn(`publication "${id}": date should look like 2026-05-31`);
+  if (p.pdf && !/^https:/.test(p.pdf) && !(await exists(p.pdf.replace(/^\//, '')))) err(`publication "${id}": PDF not found: ${p.pdf}`);
+  if (p.code && !/^https:\/\//.test(p.code)) err(`publication "${id}": code link must start with https://`);
+  for (const m of src.matchAll(/^[ \t]*\{\{\s*artifact:([a-z0-9-]+)\s*\}\}[ \t]*$/gm)) await checkViz(m[1], `publication "${id}"`);
 }
-ok(`${pubs.length} publications (${pubs.filter((p) => p.sample).length} marked sample)`);
+const pubDrafts = pubFiles.filter((f) => !pubIds.includes(f));
+ok(`${pubIds.length} published publications (${Object.values(pubSrc).filter((s) => front(s).sample === 'true').length} marked sample)${pubDrafts.length ? `, ${pubDrafts.length} draft(s): ${pubDrafts.join(', ')}` : ''}`);
 for (const [k, a] of [['heroPhoto', 'heroPhotoAlt']]) if (site?.[k] && !site?.[a]) warn('homepage photo has no description (alt text)');
 if (site?.about?.photo && !site?.about?.photoAlt) warn('About photo has no description (alt text)');
 for (const id of published) {
@@ -117,7 +125,7 @@ const pdf = site?.cvPdf?.replace(/^\//, '') || 'cv.pdf';
 if (!(await exists(pdf))) err(`CV PDF not found: ${pdf}`);
 
 let todos = 0;
-const all = [JSON.stringify(site), JSON.stringify(cv), JSON.stringify(projects), ...(await Promise.all(published.map((id) => read(`content/posts/${id}.md`).catch(() => ''))))];
+const all = [JSON.stringify(site), JSON.stringify(cv), JSON.stringify(projects), ...(await Promise.all(published.map((id) => read(`content/posts/${id}.md`).catch(() => '')))), ...Object.values(pubSrc)];
 for (const text of all) todos += (text.match(/\[TODO/g) ?? []).length;
 todos ? warn(`${todos} [TODO] placeholders still in published content`) : ok('no [TODO] placeholders left');
 

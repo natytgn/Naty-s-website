@@ -190,15 +190,15 @@ export function parseFrontMatter(src) {
   return { data, body: m[2] };
 }
 
-/** Load the published posts (newest first) with their front matter. */
-export async function loadPosts() {
-  const { posts = [] } = await loadJSON('content/posts.json');
+/** Load the Markdown entries listed in a "published" index file, newest first. */
+async function loadListed(index, key, dir) {
+  const ids = (await loadJSON(index))[key] ?? [];
   const items = await Promise.all(
-    posts
-      .filter((id) => /^[a-z0-9-]{1,80}$/.test(id))
+    ids
+      .filter((id) => typeof id === 'string' && /^[a-z0-9-]{1,80}$/.test(id))
       .map(async (id) => {
         try {
-          const { data, body } = parseFrontMatter(await loadText(`content/posts/${id}.md`));
+          const { data, body } = parseFrontMatter(await loadText(`${dir}/${id}.md`));
           return { id, ...data, body };
         } catch {
           return null;
@@ -206,6 +206,20 @@ export async function loadPosts() {
       }),
   );
   return items.filter(Boolean).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+
+/** Load the published posts (newest first) with their front matter. */
+export const loadPosts = () => loadListed('content/posts.json', 'posts', 'content/posts');
+
+/** Load the published publications (newest first). Front matter values arrive as text. */
+export async function loadPublications() {
+  const items = await loadListed('content/publications.json', 'publications', 'content/publications');
+  return items.map((p) => ({
+    ...p,
+    authors: Array.isArray(p.authors) ? p.authors : p.authors ? [p.authors] : [],
+    sample: p.sample === true || p.sample === 'true',
+    hasBody: String(p.body ?? '').trim() !== '',
+  }));
 }
 
 /** Markdown renderer (loaded only on pages that need it). Raw HTML is escaped. */
@@ -348,7 +362,7 @@ function renderHeader(site) {
   const page = document.body.dataset.page;
   const links = NAV.map(
     ([href, label, key]) =>
-      `<li><a class="nav-link" href="${href}"${key === page || (page === 'project' && key === 'projects') || (page === 'post' && key === 'blog') ? ' aria-current="page"' : ''}>${label}</a></li>`,
+      `<li><a class="nav-link" href="${href}"${key === page || (page === 'project' && key === 'projects') || (page === 'post' && key === 'blog') || (page === 'publication' && key === 'publications') ? ' aria-current="page"' : ''}>${label}</a></li>`,
   ).join('');
   const header = document.getElementById('site-header');
   header.innerHTML = `

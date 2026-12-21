@@ -1,40 +1,11 @@
-import { initPage, loadJSON, t, esc, safeUrl, icon, formatDate, showError } from './site.js';
-
-export const PUB_TYPES = {
-  journal: 'Journal article',
-  conference: 'Conference paper',
-  workshop: 'Workshop paper',
-  preprint: 'Preprint',
-  report: 'Report',
-  thesis: 'Thesis',
-  talk: 'Talk',
-};
+import { initPage, loadPublications, t, esc, icon, formatDate, showError } from './site.js';
+import { PUB_TYPES, pubLinks } from './pubs.js';
 
 const year = (p) => String(p.date ?? '').slice(0, 4);
 
-// A DOI can be entered as "10.xxxx/…" or as a full https://doi.org/… link.
-function doiUrl(doi) {
-  const d = String(doi ?? '').trim();
-  if (!d) return '';
-  if (/^10\.\d{4,9}\/\S+$/.test(d)) return `https://doi.org/${encodeURI(d)}`;
-  return /^https:\/\//i.test(d) ? safeUrl(d) : '';
-}
-
-function linkBtn(href, label, iconName, external) {
-  if (!href) return '';
-  const ext = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-  return `<a class="btn btn-sm" href="${esc(href)}"${ext}>${icon(iconName)}${label}${external ? '<span class="sr-only"> (opens in a new tab)</span>' : ''}</a>`;
-}
-
 function item(p) {
-  const pdf = safeUrl(p.pdf);
-  const code = /^https:\/\//i.test(p.code ?? '') ? safeUrl(p.code) : '';
-  const doi = doiUrl(p.doi);
-  const links = [
-    linkBtn(pdf, 'PDF', 'download', /^https:/i.test(pdf)),
-    linkBtn(code, 'Code', 'github', true),
-    linkBtn(doi, 'DOI', 'link-45deg', true),
-  ].join('');
+  const links = pubLinks(p);
+  const href = `publication.html?id=${esc(p.id)}`;
   return `
     <li class="card p-5 md:p-6" id="${esc(p.id)}">
       <p class="flex flex-wrap items-center gap-2 text-sm">
@@ -42,21 +13,18 @@ function item(p) {
         ${p.date ? `<span class="text-muted">· <time datetime="${esc(p.date)}">${esc(formatDate(p.date))}</time></span>` : ''}
         ${p.sample ? '<span class="pill viz-sample">Sample</span>' : ''}
       </p>
-      <h2 class="mt-2 text-h3 font-extrabold leading-tight">${t(p.title)}</h2>
+      <h2 class="mt-2 text-h3 font-extrabold leading-tight">${p.hasBody ? `<a class="link" href="${href}">${t(p.title)}</a>` : t(p.title)}</h2>
       ${p.authors?.length ? `<p class="mt-2">${p.authors.map(t).join(', ')}</p>` : ''}
       ${p.venue ? `<p class="mt-1 text-muted italic">${t(p.venue)}</p>` : ''}
       ${p.summary ? `<p class="mt-3 max-w-[68ch]">${t(p.summary)}</p>` : ''}
-      ${links ? `<div class="mt-4 flex flex-wrap gap-3">${links}</div>` : ''}
+      ${links || p.hasBody ? `<div class="mt-4 flex flex-wrap gap-3">${p.hasBody ? `<a class="btn btn-sm btn-yellow" href="${href}">${icon('arrow-right')}Read more<span class="sr-only">: ${t(p.title)}</span></a>` : ''}${links}</div>` : ''}
     </li>`;
 }
 
 async function main() {
   try {
     await initPage();
-    const { publications = [] } = await loadJSON('content/publications.json');
-    const list = publications
-      .filter((p) => /^[a-z0-9-]+$/.test(p.id ?? ''))
-      .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')));
+    const list = await loadPublications();
     const ol = document.getElementById('pubs');
     const typesEl = document.getElementById('pub-types');
     const yearEl = document.getElementById('pub-year');

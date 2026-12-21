@@ -253,39 +253,43 @@ collections:
 
   - name: publications
     label: Publications
-    files:
-      - name: publications
-        label: Publications
-        file: site/content/publications.json
-        fields:
-          - name: publications
-            label: Publications
-            label_singular: Publication
-            widget: list
-            summary: "{{fields.date}} · {{fields.title}}"
-            fields:
-              - { name: id, label: "ID (lowercase letters, numbers, dashes)", widget: string, pattern: ["^[a-z0-9-]+$", "Lowercase letters, numbers and dashes only"] }
-              - { name: title, label: Title, widget: string }
-              - { name: authors, label: Authors, widget: list, hint: "One name per line, in the order they appear on the paper." }
-              - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
-              - { name: venue, label: "Venue (journal, conference, event)", widget: string, required: false }
-              - name: type
-                label: Type
-                widget: select
-                default: preprint
-                options:
-                  - { label: Journal article, value: journal }
-                  - { label: Conference paper, value: conference }
-                  - { label: Workshop paper, value: workshop }
-                  - { label: Preprint, value: preprint }
-                  - { label: Report, value: report }
-                  - { label: Thesis, value: thesis }
-                  - { label: Talk, value: talk }
-              - { name: summary, label: Short summary, widget: text, required: false }
-              - { name: pdf, label: PDF (upload or link), widget: file, required: false }
-              - { name: code, label: "Code link (https)", widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
-              - { name: doi, label: "DOI (e.g. 10.1234/abcd) or https link", widget: string, required: false }
-              - { name: sample, label: This is a sample entry, widget: boolean, default: false }
+    label_singular: Publication
+    description: >-
+      Each publication is its own entry with an optional write-up, like a blog
+      post. A new one stays a draft until you add it under
+      "Site settings > Published publications".
+    folder: site/content/publications
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    identifier_field: title
+    summary: "{{title}} ({{date}})"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - name: type
+        label: Type
+        widget: select
+        default: preprint
+        options:
+          - { label: Journal article, value: journal }
+          - { label: Conference paper, value: conference }
+          - { label: Workshop paper, value: workshop }
+          - { label: Preprint, value: preprint }
+          - { label: Report, value: report }
+          - { label: Thesis, value: thesis }
+          - { label: Talk, value: talk }
+      - { name: authors, label: Authors, widget: list, hint: "One name per line, in the order they appear on the paper." }
+      - { name: venue, label: "Venue (journal, conference, event)", widget: string, required: false }
+      - { name: summary, label: Short summary, widget: text, required: false, hint: "One or two sentences. Shown in the list and in search results." }
+      - { name: pdf, label: PDF (upload or link), widget: file, required: false }
+      - { name: code, label: "Code link (https)", widget: string, required: false, pattern: ["^(https://.*)?$", "Must start with https://"] }
+      - { name: doi, label: "DOI (e.g. 10.1234/abcd) or https link", widget: string, required: false }
+      - { name: sample, label: This is a sample entry, widget: boolean, default: false, required: false, hint: "Sample entries get a Sample label and are left off the CV." }
+      - { name: body, label: "Write-up (optional)", widget: markdown, required: false, hint: "Write about it like a blog post. Leave empty to show only the entry in the list. Add a chart with Insert → Artifact." }
 
   # ---------------------------------------------------------------- Site settings
   - name: settings
@@ -657,6 +661,21 @@ collections:
             hint: Posts listed here appear on the blog. Leave a post off the list to keep it as a draft.
             widget: relation
             collection: posts
+            search_fields: [title]
+            display_fields: [title]
+            value_field: "{{slug}}"
+            multiple: true
+            required: false
+
+      - name: published-publications
+        label: Published publications
+        file: site/content/publications.json
+        fields:
+          - name: publications
+            label: Published publications
+            hint: Publications listed here appear on the Publications page and the CV. Leave one off the list to keep it as a draft.
+            widget: relation
+            collection: publications
             search_fields: [title]
             display_fields: [title]
             value_field: "{{slug}}"

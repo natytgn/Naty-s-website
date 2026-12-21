@@ -1,8 +1,8 @@
-import { initPage, loadJSON, t, esc, safeUrl, isTodo, showError } from './site.js';
+import { initPage, loadJSON, t, esc, safeUrl, isTodo, showError, loadPublications } from './site.js';
 
 // The CV page. Content comes from content/cv.json (CMS: Site settings → CV), the
 // name and contact links from content/site.json, and publications from
-// content/publications.json (entries marked "sample" are left out).
+// the published publications (content/publications/*.md; entries marked "sample" are left out).
 // Empty sections are hidden. The print style (styles/input.css, "CV sheet") is the
 // same layout on cream paper, and cv.pdf is made from it (npm run cv:pdf).
 
@@ -33,7 +33,7 @@ const sideRow = (when, title, sub, extra = '') =>
   `<li class="cv-side-row"><span class="cv-when">${t(when)}</span><div><p class="cv-side-title">${title}${extra}</p>${filled(sub) ? `<p class="cv-side-sub">${sub}</p>` : ''}</div></li>`;
 
 function publications(pubs) {
-  const real = (pubs?.publications ?? []).filter((p) => !p.sample && filled(p.title));
+  const real = (pubs ?? []).filter((p) => !p.sample && filled(p.title));
   if (!real.length) return '';
   real.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   return `
@@ -53,7 +53,7 @@ async function main() {
   const mainEl = document.getElementById('main');
   try {
     const site = await initPage();
-    const [cv, pubs] = await Promise.all([loadJSON('content/cv.json'), loadJSON('content/publications.json').catch(() => null)]);
+    const [cv, pubs] = await Promise.all([loadJSON('content/cv.json'), loadPublications().catch(() => [])]);
     document.getElementById('cv-download').setAttribute('href', safeUrl(site.cvPdf) || 'cv.pdf');
     document.getElementById('cv-print').addEventListener('click', () => window.print());
 

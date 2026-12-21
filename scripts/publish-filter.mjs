@@ -4,6 +4,8 @@
 // Removes:
 //   - artifacts with "draft": true   (site/content/artifacts/<id>.json)
 //   - posts not listed in Published posts (site/content/posts/<id>.md not in posts.json)
+//   - publications not listed in Published publications (site/content/publications/<id>.md
+//     not in publications.json)
 // And writes the website details from the CMS (tab titles, descriptions, favicon,
 // link-preview tags; content/site.json "meta") into each page's <head>, so link
 // previews, which don't run JavaScript, see them.
@@ -43,12 +45,16 @@ for (const name of await readdir(artDir).catch(() => [])) {
   }
 }
 
-const published = new Set(JSON.parse(await readFile(join(target, 'content', 'posts.json'), 'utf8').catch(() => '{}')).posts ?? []);
-const postDir = join(target, 'content', 'posts');
-for (const name of await readdir(postDir).catch(() => [])) {
-  if (name.endsWith('.md') && !published.has(name.slice(0, -3))) {
-    await rm(join(postDir, name));
-    removed.push(`content/posts/${name}`);
+// Markdown entries that aren't on their "published" list are drafts.
+for (const [index, key, dir] of [['posts.json', 'posts', 'posts'], ['publications.json', 'publications', 'publications']]) {
+  const listed = JSON.parse(await readFile(join(target, 'content', index), 'utf8').catch(() => '{}'))[key];
+  const published = new Set(Array.isArray(listed) ? listed : []);
+  const folder = join(target, 'content', dir);
+  for (const name of await readdir(folder).catch(() => [])) {
+    if (name.endsWith('.md') && !published.has(name.slice(0, -3))) {
+      await rm(join(folder, name));
+      removed.push(`content/${dir}/${name}`);
+    }
   }
 }
 

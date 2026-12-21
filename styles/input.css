@@ -74,7 +74,7 @@ body {
   --grid-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 /* Reading pages (posts, projects, CV) get a lighter grid so long text stays calm. */
-[data-page="post"], [data-page="project"], [data-page="cv"] {
+[data-page="post"], [data-page="publication"], [data-page="project"], [data-page="cv"] {
   --grid-minor: color-mix(in srgb, var(--grid-tint) 4%, transparent);
   --grid-major: color-mix(in srgb, var(--grid-tint) 8%, transparent);
 }
@@ -515,7 +515,7 @@ body {
   --color-s1: #fff6df; --color-s2: #2bc8a8; --color-s3: #ff7fbd; --color-s4: #7cbcff; --color-s5: #ffd83d; --color-s6: #b0a89b;
   --color-c1: #6f8cf2; --color-c2: #e76624; --color-c3: #1fae9c;
 }
-[data-theme="comic"] body:not([data-page="post"]):not([data-page="project"]):not([data-page="cv"]) {
+[data-theme="comic"] body:not([data-page="post"]):not([data-page="publication"]):not([data-page="project"]):not([data-page="cv"]) {
   background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px), radial-gradient(var(--color-dot) 1.4px, transparent 1.9px);
   background-size: 112px 112px, 112px 112px, 14px 14px;
 }
