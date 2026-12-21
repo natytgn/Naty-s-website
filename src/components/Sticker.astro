@@ -1,0 +1,101 @@
+---
+// Hand-drawn security / code stickers. Original artwork, inline SVG.
+// Each sticker is an ink-outlined badge with a hard offset shadow.
+type Name = 'lock' | 'terminal' | 'shield' | 'bug' | 'braces' | 'star' | 'squiggle' | 'key';
+interface Props {
+  name: Name;
+  size?: number;
+  fill?: 'yellow' | 'blue' | 'pink' | 'teal' | 'white';
+  class?: string;
+  rotate?: number;
+  label?: string; // set only when the sticker carries meaning
+}
+const { name, size = 72, fill = 'yellow', class: cls = '', rotate = 0, label } = Astro.props;
+const fills = { yellow: '#F8C944', blue: '#8FA6EC', pink: '#FF90E8', teal: '#1F9E8F', white: '#FFFFFF' };
+const f = fills[fill];
+const ink = '#232321';
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' as const, focusable: 'false' };
+---
+<svg
+  viewBox="0 0 100 100"
+  width={size}
+  height={size}
+  class={cls}
+  style={`--r:${rotate}deg; transform: rotate(${rotate}deg);`}
+  fill="none"
+  stroke={ink}
+  stroke-width="4"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  {...a11y}
+>
+  {name === 'lock' && (
+    <g>
+      <rect x="22" y="44" width="62" height="48" rx="10" fill={ink} />
+      <path d="M32 44 V32 a20 20 0 0 1 40 0 V44" stroke-width="7" />
+      <path d="M32 44 V32 a20 20 0 0 1 40 0 V44" stroke={f} stroke-width="0" />
+      <rect x="16" y="40" width="62" height="48" rx="10" fill={f} />
+      <circle cx="47" cy="60" r="6" fill={ink} />
+      <path d="M47 64 v10" stroke-width="6" />
+    </g>
+  )}
+  {name === 'terminal' && (
+    <g>
+      <rect x="12" y="20" width="80" height="66" rx="10" fill={ink} />
+      <rect x="6" y="14" width="80" height="66" rx="10" fill={f} />
+      <path d="M6 30 H86" />
+      <circle cx="16" cy="22" r="2.5" fill={ink} stroke="none" />
+      <circle cx="25" cy="22" r="2.5" fill={ink} stroke="none" />
+      <circle cx="34" cy="22" r="2.5" fill={ink} stroke="none" />
+      <path d="M20 46 L32 55 L20 64" stroke-width="5" />
+      <path d="M40 66 H60" stroke-width="5" />
+    </g>
+  )}
+  {name === 'shield' && (
+    <g>
+      <path d="M56 12 L88 24 V48 C88 70 74 84 56 92 C38 84 24 70 24 48 V24 Z" fill={ink} />
+      <path d="M50 6 L82 18 V42 C82 64 68 78 50 86 C32 78 18 64 18 42 V18 Z" fill={f} />
+      <path d="M35 46 L46 57 L66 35" stroke-width="6" />
+    </g>
+  )}
+  {name === 'bug' && (
+    <g>
+      <ellipse cx="56" cy="62" rx="22" ry="28" fill={ink} />
+      <path d="M22 44 L34 50 M20 62 H32 M22 80 L34 74 M78 44 L66 50 M80 62 H68 M78 80 L66 74" />
+      <path d="M40 24 L34 12 M60 24 L66 12" />
+      <circle cx="50" cy="32" r="12" fill={f} />
+      <ellipse cx="50" cy="58" rx="22" ry="28" fill={f} />
+      <path d="M50 32 V86" />
+      <circle cx="41" cy="52" r="3.5" fill={ink} stroke="none" />
+      <circle cx="59" cy="68" r="3.5" fill={ink} stroke="none" />
+    </g>
+  )}
+  {name === 'braces' && (
+    <g>
+      <circle cx="54" cy="54" r="40" fill={ink} />
+      <circle cx="48" cy="48" r="40" fill={f} />
+      <path d="M38 28 C30 28 30 34 30 40 C30 46 26 48 22 48 C26 48 30 50 30 56 C30 62 30 68 38 68" stroke-width="5" />
+      <path d="M58 28 C66 28 66 34 66 40 C66 46 70 48 74 48 C70 48 66 50 66 56 C66 62 66 68 58 68" stroke-width="5" />
+    </g>
+  )}
+  {name === 'star' && (
+    <g>
+      <path d="M56 10 C60 38 66 44 94 50 C66 56 60 62 56 90 C52 62 46 56 18 50 C46 44 52 38 56 10 Z" fill={ink} transform="translate(0 4)" />
+      <path d="M50 6 C54 34 60 40 88 46 C60 52 54 58 50 86 C46 58 40 52 12 46 C40 40 46 34 50 6 Z" fill={f} />
+    </g>
+  )}
+  {name === 'squiggle' && (
+    <g>
+      <path d="M8 56 C18 36 28 36 38 56 S58 76 68 56 S88 36 94 50" stroke-width="12" />
+      <path d="M8 56 C18 36 28 36 38 56 S58 76 68 56 S88 36 94 50" stroke={f} stroke-width="5" />
+    </g>
+  )}
+  {name === 'key' && (
+    <g>
+      <circle cx="34" cy="40" r="20" fill={ink} transform="translate(5 5)" />
+      <circle cx="34" cy="40" r="20" fill={f} />
+      <circle cx="34" cy="40" r="6" fill={ink} />
+      <path d="M48 54 L84 90 M66 72 L74 64 M76 82 L84 74" stroke-width="6" />
+    </g>
+  )}
+</svg>
