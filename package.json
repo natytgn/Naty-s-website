@@ -8,7 +8,8 @@
     "css:watch": "tailwindcss -i styles/input.css -o site/assets/css/style.css --watch",
     "serve": "python -m http.server 8000 --directory site",
     "check": "node scripts/check.mjs",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "cv:pdf": "node scripts/cv-pdf.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

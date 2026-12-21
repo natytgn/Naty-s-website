@@ -11,7 +11,7 @@ Only the `site/` folder is the website. Everything else in the repo is for you a
 ```
 site/                     ← the website (this folder is what Netlify or your host serves)
   index.html, projects.html, project.html, blog.html, post.html, gallery.html, publications.html, cv.html, about.html, 404.html
-  cv.pdf                  CV download (replace with your own, or upload one in the CMS)
+  cv.pdf                  CV download, made from the CV page (npm run cv:pdf)
   content/
     site.json             homepage text, About page, contact links, CV PDF path
     projects.json         all projects
@@ -20,7 +20,7 @@ site/                     ← the website (this folder is what Netlify or your h
     artifacts/<id>.json   one file per chart or figure (sample-*.json are samples)
     decor.json            which placeholders and decorative icons show
     timeline.json         career timeline on the About page
-    cv.json               web CV
+    cv.json               CV page: roles, summary, selected work, education, skills…
     posts.json            the list of published posts
     posts/<id>.md         one Markdown file per post
   assets/
@@ -34,6 +34,7 @@ site/                     ← the website (this folder is what Netlify or your h
     config.yml            what the CMS can edit
 styles/input.css          source for style.css (Tailwind)
 scripts/check.mjs         content check before you push
+scripts/cv-pdf.mjs        makes site/cv.pdf from the CV page (npm run cv:pdf)
 scripts/icons.mjs         copies Lucide icons into site/assets/icons (npm run icons)
 netlify.toml              Netlify settings: publish "site", no build, security headers
 hosting/apache.htaccess   security headers for shared hosting
@@ -178,6 +179,20 @@ Visitors can switch tabs, hide groups, search, narrow the dates, switch to a log
 ## Career timeline
 
 The bottom of the About page shows a timeline with year markers and cards by type (work, project, certification, education). Cards with details expand when selected. Mark future items **Planned** and they get a dashed outline and a "Planned" label. Edit it in the CMS under **Site settings → Career timeline (About page)**.
+
+## The CV page
+
+`cv.html` is laid out like a printed CV: a small top line, your name, roles in red, contact details on the right, a thick divider and a short summary, then a wide **Selected work** column (year, title, description, context) and a narrow column with education, certifications, experience, skills and languages. A publications strip appears at the bottom only when there are publications not marked **Sample**.
+
+Edit it in the CMS under **Site settings → CV**. Your name, email, LinkedIn and GitHub come from **Homepage, About and contact**. A section with no entries is hidden; anything still missing shows as **[TODO]**. A work item can link to its project page.
+
+On screen the CV follows the site theme in light and dark. Printing (or **Print** on the page) always uses cream paper, black text and one red accent, sized for one A4 page, and turns into one column on phones.
+
+**Update the PDF download** after editing the CV, either:
+- `npm run cv:pdf` (once: `npm install --no-save playwright && npx playwright install chromium`), which saves `site/cv.pdf`; or
+- open the CV page in Chrome or Edge → **Print** → Save as PDF, paper A4, margins None, **Background graphics** on, and save it as `site/cv.pdf`.
+
+If you upload your own PDF in the CMS (**CV PDF**), the download button uses that file instead.
 
 ## Gallery & artifacts
 

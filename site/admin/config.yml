@@ -517,38 +517,73 @@ collections:
         label: CV
         file: site/content/cv.json
         fields:
-          - { name: headline, label: Headline, widget: string }
-          - { name: summary, label: Summary, widget: text }
-          - name: experience
-            label: Experience
+          - { name: label, label: Small line at the top left, widget: string, required: false, default: "Curriculum vitae" }
+          - { name: roles, label: "Roles (shown under your name)", widget: list, required: false, hint: "One per line, e.g. DevSecOps. Your name and email come from Homepage, About and contact." }
+          - { name: location, label: "Location (city, country)", widget: string, required: false }
+          - { name: phone, label: Phone (optional), widget: string, required: false, hint: "Leave empty to keep it off the CV." }
+          - { name: website, label: Website (optional), widget: string, required: false, hint: "Full address, e.g. https://example.com. Shown top right and in the contact list." }
+          - { name: summary, label: Short summary, widget: text, hint: "Two or three sentences. Shown large under the divider." }
+          - name: work
+            required: false
+            label: Selected work
+            label_singular: work item
             widget: list
-            summary: "{{fields.role}} · {{fields.organisation}}"
+            summary: "{{fields.year}} · {{fields.title}}"
+            hint: "Wide left column. Keep clients anonymous."
             fields:
-              - { name: role, label: Role, widget: string }
-              - { name: organisation, label: "Organisation (or an anonymous label)", widget: string }
-              - { name: period, label: Period, widget: string }
-              - { name: points, label: What you did, widget: list }
+              - { name: year, label: "Year (or range, e.g. 2024–2025)", widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: description, label: One or two sentence description, widget: text, required: false }
+              - { name: context, label: "Context (where, for whom, your role), e.g. A city library system · Lead", widget: string, required: false }
+              - { name: project, label: Link to project page (optional), widget: relation, collection: projects, file: projects, value_field: "projects.*.id", search_fields: ["projects.*.title"], display_fields: ["projects.*.title"], required: false }
           - name: education
+            required: false
             label: Education
             widget: list
+            summary: "{{fields.period}} · {{fields.title}}"
             fields:
-              - { name: title, label: Degree or programme, widget: string }
-              - { name: school, label: School, widget: string }
               - { name: period, label: Period, widget: string }
+              - { name: title, label: Degree or programme, widget: string }
+              - { name: school, label: School, widget: string, required: false }
+              - { name: note, label: Note (optional), widget: string, required: false }
+              - { name: planned, label: Planned (not started yet), widget: boolean, default: false }
           - name: certifications
+            required: false
             label: Certifications
             widget: list
+            summary: "{{fields.year}} · {{fields.name}}"
             fields:
-              - { name: name, label: Name, widget: string }
-              - { name: issuer, label: Issuer, widget: string }
               - { name: year, label: Year, widget: string }
-              - { name: url, label: Credential link, widget: string, required: false }
+              - { name: name, label: Name, widget: string }
+              - { name: issuer, label: Issuer, widget: string, required: false }
+              - { name: url, label: Credential link (optional), widget: string, required: false }
+          - name: experience
+            required: false
+            label: Experience
+            widget: list
+            summary: "{{fields.period}} · {{fields.role}}"
+            fields:
+              - { name: period, label: Period, widget: string }
+              - { name: role, label: Role, widget: string }
+              - { name: organisation, label: "Organisation (or an anonymous label)", widget: string, required: false }
+              - { name: note, label: One short line (optional), widget: string, required: false }
           - name: skills
+            required: false
             label: Skills
             widget: list
+            summary: "{{fields.group}}"
             fields:
               - { name: group, label: Group, widget: string }
               - { name: items, label: Skills, widget: list }
+          - name: languages
+            required: false
+            label: Languages
+            widget: list
+            summary: "{{fields.language}}"
+            fields:
+              - { name: language, label: Language, widget: string }
+              - { name: level, label: "Level (e.g. native, fluent, B1)", widget: string, required: false }
+          - { name: showPublications, label: Show publications strip, widget: boolean, default: true, hint: "Lists publications not marked Sample. Hidden when there are none." }
 
       - name: published
         label: Published posts

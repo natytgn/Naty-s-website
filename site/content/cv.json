@@ -1,53 +1,60 @@
 {
-  "headline": "DevSecOps, application security and full-stack development",
+  "label": "Curriculum vitae",
+  "roles": ["DevSecOps", "Application security", "Full-stack development"],
+  "location": "[TODO city, country]",
+  "phone": "",
+  "website": "",
   "summary": "[TODO] Two or three sentences about your experience and what you're looking for.",
-  "experience": [
+  "work": [
     {
-      "role": "[TODO role]",
-      "organisation": "[TODO organisation]",
-      "period": "[TODO period]",
-      "points": [
-        "[TODO] What you did and what changed because of it."
-      ]
+      "year": "[TODO year]",
+      "title": "Multi-site thin client network",
+      "description": "A thin client network of 130 machines across 5 sub-city libraries.",
+      "context": "A city library system · [TODO your role]",
+      "project": "thin-client-network"
+    },
+    {
+      "year": "[TODO start year] – now",
+      "title": "AI evals with Inspect AI",
+      "description": "Building evaluations and benchmarks for language models with the Inspect AI framework.",
+      "context": "[TODO context]",
+      "project": "inspect-ai-evals"
+    },
+    {
+      "year": "[TODO year]",
+      "title": "E-learning platform",
+      "description": "[TODO] One line on who it's for and what it does.",
+      "context": "[TODO context]",
+      "project": "e-learning-platform"
     }
   ],
   "education": [
     {
-      "title": "[TODO degree or programme]",
+      "period": "[TODO period]",
+      "title": "[TODO degree name]",
       "school": "[TODO school]",
-      "period": "[TODO period]"
+      "planned": true
     }
   ],
   "certifications": [
+    { "year": "[TODO year]", "name": "CompTIA CySA+", "issuer": "CompTIA", "url": "" },
+    { "year": "[TODO year]", "name": "Google Cybersecurity Certificate", "issuer": "Google", "url": "" }
+  ],
+  "experience": [
     {
-      "name": "CompTIA CySA+",
-      "issuer": "CompTIA",
-      "year": "[TODO year]"
-    },
-    {
-      "name": "Google Cybersecurity Certificate",
-      "issuer": "Google",
-      "year": "[TODO year]"
+      "period": "[TODO period]",
+      "role": "[TODO job title]",
+      "organisation": "[TODO organisation]",
+      "note": ""
     }
   ],
   "skills": [
-    {
-      "group": "Security",
-      "items": [
-        "[TODO]"
-      ]
-    },
-    {
-      "group": "DevOps",
-      "items": [
-        "[TODO]"
-      ]
-    },
-    {
-      "group": "Development",
-      "items": [
-        "[TODO]"
-      ]
-    }
-  ]
+    { "group": "Security", "items": ["[TODO]"] },
+    { "group": "DevOps", "items": ["[TODO]"] },
+    { "group": "Development", "items": ["[TODO]"] }
+  ],
+  "languages": [
+    { "language": "[TODO language]", "level": "[TODO level]" }
+  ],
+  "showPublications": true
 }

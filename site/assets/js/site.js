@@ -451,7 +451,7 @@ function renderFloating() {
   const overContent = () => {
     const h = innerHeight;
     const w = innerWidth;
-    return [...document.querySelectorAll('.viz, .sc, figure, table, pre, .artifact')].some((el) => {
+    return [...document.querySelectorAll('.viz, .sc, figure, table, pre, .artifact, .cv-work-row, .cv-side-row, .cv-summary')].some((el) => {
       const r = el.getBoundingClientRect();
       return r.bottom > h - 130 && r.top < h - 8 && r.right > w - 72;
     });

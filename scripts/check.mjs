@@ -102,6 +102,10 @@ for (const id of published) {
   for (const m of src.matchAll(/^[ \t]*\{\{\s*artifact:([a-z0-9-]+)\s*\}\}[ \t]*$/gm)) await checkViz(m[1], `post "${id}"`);
 }
 
+// CV: selected work items that link to a project must point at a real one.
+for (const w of cv?.work ?? []) if (w.project && !ids.has(w.project)) err(`CV work "${w.title}": project "${w.project}" not found`);
+if (cv && !Array.isArray(cv.work)) warn('cv.json has no "work" list (Selected work is hidden)');
+
 const pdf = site?.cvPdf?.replace(/^\//, '') || 'cv.pdf';
 if (!(await exists(pdf))) err(`CV PDF not found: ${pdf}`);
 
