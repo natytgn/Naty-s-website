@@ -1,9 +1,10 @@
-# Netlify settings. There is no build step: Netlify publishes the "site"
-# folder exactly as it is. Nothing outside "site" (README, styles source,
-# package.json, node_modules, hosting templates) is ever published.
+# Netlify settings. Netlify publishes the "site" folder after one small script
+# removes drafts (scripts/publish-filter.mjs). Nothing outside "site" (README,
+# styles source, package.json, node_modules, hosting templates) is ever published.
 [build]
   publish = "site"
-  command = ""
+  # Leaves draft artifacts and unpublished posts out of the upload (Node built-ins only, no npm install).
+  command = "node scripts/publish-filter.mjs"
 
 # Security headers for every page.
 [[headers]]

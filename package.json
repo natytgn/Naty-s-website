@@ -9,7 +9,8 @@
     "serve": "python -m http.server 8000 --directory site",
     "check": "node scripts/check.mjs",
     "icons": "node scripts/icons.mjs",
-    "cv:pdf": "node scripts/cv-pdf.mjs"
+    "cv:pdf": "node scripts/cv-pdf.mjs",
+    "publish-folder": "node scripts/publish-filter.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

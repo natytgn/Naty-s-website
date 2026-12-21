@@ -343,7 +343,12 @@ export async function mountVisuals(root = document) {
         await renderArtifact(slot, artifact, { src: artifactPath(id) });
       } catch (err) {
         console.error(err);
-        slot.innerHTML = `<p class="todo">[TODO] Artifact "${esc(id)}" could not be loaded</p>`;
+        // On the live site a missing file is usually a draft that wasn't published
+        // (scripts/publish-filter.mjs leaves drafts out), so show nothing there.
+        // Locally, show a note so typos are easy to spot (npm run check lists them too).
+        const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+        if (/\(404\)/.test(String(err?.message)) && !local) slot.remove();
+        else slot.innerHTML = `<p class="todo">[TODO] Artifact "${esc(id)}" could not be loaded</p>`;
       }
     }),
   );

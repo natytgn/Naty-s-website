@@ -40,7 +40,7 @@ netlify.toml              Netlify settings: publish "site", no build, security h
 hosting/apache.htaccess   security headers for shared hosting
 ```
 
-Netlify publishes `site/` because `netlify.toml` says `publish = "site"`. On shared hosting you upload the contents of `site/` only.
+Netlify publishes `site/` because `netlify.toml` says `publish = "site"`. Before publishing, it runs one small script (`scripts/publish-filter.mjs`, Node's built-in modules only) that **removes draft artifacts and posts not in Published posts** from its copy, so drafts are never uploaded, not just hidden. Your repo keeps them. For shared hosting, run `npm run publish-folder` and upload the contents of the `publish/` folder it creates (it's `site/` without the drafts).
 
 ## Run it on your computer
 
@@ -151,7 +151,7 @@ The starter files `sample-*.json` show every template and are marked **Sample**.
 1. In the CMS open **Artifacts → New**. Type an ID (lowercase, dashes, e.g. `findings-by-severity`), a title and a one-line description.
 2. Under **Template**, pick a type (e.g. Bar chart). Only that template's fields appear.
 3. Fill in the data table: type rows, use **+ Add row**, or **Import CSV or JSON…**. The import tells you exactly which column or row is wrong (for example "Missing column: value" or "Row 3: Value should be a number"), and **Undo** brings back the old rows. **Download as CSV** exports the table. The preview on the right draws the chart as you type, in the site's theme.
-4. Leave **Draft** on while you work. Drafts never show on the site. Switch it off when it's ready, then **Save**.
+4. Leave **Draft** on while you work. Drafts are left out of the deployed site entirely (see "What gets published"), and the CMS preview still shows them. Switch it off when it's ready, then **Save**.
 5. Open the post, put the cursor on an empty line, and choose **Insert → Artifact**, then pick it from the list. Or type `{{artifact:findings-by-severity}}` on a line of its own. You can add as many as you like, anywhere in the text.
 
 **On a project page:** pick artifacts in the project's **Visuals** list. **In the gallery:** pick one in the item's **Chart or interactive figure** field.
@@ -259,9 +259,9 @@ Commit the updated `site/assets/css/style.css`. Hosting never runs this. It's on
 
 ## Hosting
 
-**Netlify (free plan):** Add new site → Import an existing project → GitHub → allow Netlify to access only `Naty-s-website`. Leave the build command empty. The publish directory `site` is read from `netlify.toml`. Netlify reads private repos on the free plan. Every push to `main` deploys.
+**Netlify (free plan):** Add new site → Import an existing project → GitHub → allow Netlify to access only `Naty-s-website`. The build command (the draft filter) and the publish directory `site` are read from `netlify.toml`; leave those fields empty in Netlify's settings. Netlify reads private repos on the free plan. Every push to `main` deploys.
 
-**Shared hosting:** upload the *contents* of `site/` into `public_html` (or your web root) using FTP or the file manager. Upload `hosting/apache.htaccess` into the same folder and rename it to `.htaccess`. Shared hosting doesn't watch GitHub. After you edit, upload the changed files again (usually `content/` and `assets/uploads/`).
+**Shared hosting:** run `npm run publish-folder`, then upload the *contents* of the new `publish/` folder (not `site/`, which still has your drafts) into `public_html` (or your web root) using FTP or the file manager. Upload `hosting/apache.htaccess` into the same folder and rename it to `.htaccess`. Shared hosting doesn't watch GitHub. After you edit, upload the changed files again (usually `content/` and `assets/uploads/`).
 
 **Your domain:** add it in Netlify (Domain management) or point it at your shared hosting. Nothing in the code needs to change, because all links are relative.
 
