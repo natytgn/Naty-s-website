@@ -1,3 +1,5 @@
+import { metaFor, PAGES, siteTitle } from './meta.js';
+export { siteTitle };
 // Shared helpers for every page: loading content, safe rendering,
 // header and footer. Every value from content files is escaped before
 // it touches the page, and links are limited to safe protocols.
@@ -237,8 +239,45 @@ export async function markdown() {
 }
 
 export function setMeta({ title, description }) {
-  if (title) document.title = title;
-  if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+  if (title) {
+    document.title = title;
+    upsertMeta('property', 'og:title', title);
+  }
+  if (description) {
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    upsertMeta('property', 'og:description', description);
+  }
+}
+
+function upsertMeta(attr, key, value) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!value) return el?.remove();
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.append(el);
+  }
+  el.setAttribute('content', value);
+}
+
+/** Title, description, favicon and sharing tags from the CMS (content/site.json "meta"). */
+function applyMeta(site) {
+  const page = document.body.dataset.page;
+  const m = metaFor(site, page, location.pathname);
+  if (m.title) document.title = m.title;
+  if (page === 'home' || PAGES[page]) document.querySelector('meta[name="description"]')?.setAttribute('content', m.description);
+  const icon = document.head.querySelector('link[rel="icon"]');
+  const href = safeUrl(m.favicon);
+  if (icon && href) {
+    icon.setAttribute('href', href);
+    if (m.faviconType) icon.setAttribute('type', m.faviconType);
+    else icon.removeAttribute('type');
+  }
+  upsertMeta('property', 'og:site_name', m.siteName);
+  upsertMeta('property', 'og:title', document.title);
+  upsertMeta('property', 'og:description', document.querySelector('meta[name="description"]')?.getAttribute('content'));
+  upsertMeta('property', 'og:image', m.image);
+  if (m.noindex) upsertMeta('name', 'robots', 'noindex');
 }
 
 // Site theme: picked by the site owner in the CMS (site.json "theme").
@@ -390,6 +429,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 export async function initPage() {
   const [site, decor] = await Promise.all([loadJSON('content/site.json'), loadJSON('content/decor.json').catch(() => null)]);
   if (decor) DECOR = decor;
+  applyMeta(site);
   applyDecor();
   initTheme(site);
   renderHeader(site);

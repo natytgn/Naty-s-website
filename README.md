@@ -204,6 +204,17 @@ If you upload your own PDF in the CMS (**CV PDF**), the download button uses tha
 `gallery.html` shows cards you can filter by type (chart, interactive, image, artifact) and topic. Selecting a card opens a larger view: the picture, the live chart or demo, and an optional external link.
 Edit the items in the CMS under **Gallery & artifacts**. The starter items are all marked **Sample**.
 
+## Website details: titles, description, favicon, link previews
+
+Edit them in the CMS under **Site settings → Homepage, About and contact → Website details**:
+- **Site name** (after " · " in tab titles), **Homepage tab title** and **Site description**.
+- **Favicon**: upload a square SVG or PNG (at least 512×512). Leave empty for the default.
+- **Link preview picture** (1200×630) and its description, shown when the site is shared on LinkedIn, Telegram, X and others. It needs the **Website address** (e.g. `https://example.com`), which also sets the canonical address. Fill that in once your domain is live.
+- **Hide the site from search engines** while it's still full of [TODO]s.
+- **Page titles and descriptions** for About, Projects, Blog, Gallery, Publications and CV. Posts and projects use their own title and summary.
+
+Browsers pick these up straight away. Link previews (which don't run JavaScript) get them because the publish step (`scripts/publish-filter.mjs`, the same one that leaves drafts out) writes them into each page's `<head>` on Netlify, and into `publish/` with `npm run publish-folder` for shared hosting. `npm run check` warns about a missing favicon or preview file.
+
 ## 404 and offline pages
 
 `404.html` shows for any address that doesn't exist (Netlify does this automatically; on shared hosting `.htaccess` sets it). It shows the address that wasn't found, links home, and **Report this link** opens the Feedback form with the broken address filled in.

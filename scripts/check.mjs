@@ -106,6 +106,13 @@ for (const id of published) {
 for (const w of cv?.work ?? []) if (w.project && !ids.has(w.project)) err(`CV work "${w.title}": project "${w.project}" not found`);
 if (cv && !Array.isArray(cv.work)) warn('cv.json has no "work" list (Selected work is hidden)');
 
+// Website details
+const meta = site?.meta ?? {};
+for (const key of ['favicon', 'shareImage']) if (meta[key] && !/^https:/.test(meta[key]) && !(await exists(meta[key].replace(/^\//, '')))) err(`website details: ${key} file not found: ${meta[key]}`);
+if (meta.siteUrl && !/^https:\/\//.test(meta.siteUrl)) err('website details: the website address must start with https://');
+if (meta.shareImage && !meta.siteUrl) warn('website details: the link preview picture needs the website address to show up');
+if (meta.noindex) warn('website details: the site is hidden from search engines');
+
 const pdf = site?.cvPdf?.replace(/^\//, '') || 'cv.pdf';
 if (!(await exists(pdf))) err(`CV PDF not found: ${pdf}`);
 

@@ -41,5 +41,41 @@
     "github": "[TODO GitHub URL]",
     "linkedin": "[TODO LinkedIn URL]",
     "telegram": "[TODO Telegram URL]"
+  },
+  "meta": {
+    "siteTitle": "Natnael",
+    "homeTitle": "Natnael · DevSecOps, AppSec and full-stack",
+    "description": "DevSecOps, application security and full-stack development. Projects, blog and CV.",
+    "favicon": "/assets/img/favicon.svg",
+    "shareImage": "",
+    "shareImageAlt": "",
+    "siteUrl": "",
+    "noindex": false,
+    "pages": {
+      "about": {
+        "title": "About",
+        "description": "About Natnael: DevSecOps, application security and full-stack development."
+      },
+      "projects": {
+        "title": "Projects",
+        "description": "Case studies in DevSecOps, application security, infrastructure and full-stack development."
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "Notes on security, DevOps, building software and AI evals."
+      },
+      "gallery": {
+        "title": "Gallery & artifacts",
+        "description": "Charts, diagrams, interactive demos and pictures."
+      },
+      "publications": {
+        "title": "Publications",
+        "description": "Papers, reports and talks."
+      },
+      "cv": {
+        "title": "CV",
+        "description": "CV: DevSecOps, application security and full-stack development."
+      }
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { mountVisuals } from './viz.js';
-import { initPage, loadJSON, idFromUrl, t, esc, safeUrl, icon, statusPill, paragraphs, setMeta, showError, isTodo } from './site.js';
+import { initPage, loadJSON, idFromUrl, t, esc, safeUrl, icon, statusPill, paragraphs, setMeta, showError, isTodo, siteTitle } from './site.js';
 
 const SECTIONS = [
   ['problem', 'The problem'],
@@ -21,7 +21,7 @@ async function main() {
       out.innerHTML = `<h1 class="text-h1">Project not found</h1><p class="mt-4"><a class="link" href="projects.html">See all projects</a></p>`;
       return;
     }
-    setMeta({ title: `${p.title} · ${site.name}`, description: isTodo(p.summary) ? undefined : p.summary });
+    setMeta({ title: `${p.title} · ${siteTitle(site)}`, description: isTodo(p.summary) ? undefined : p.summary });
 
     // Client names are only shown when permission is confirmed.
     const client = p.clientPermission && p.clientName ? p.clientName : p.clientLabel;

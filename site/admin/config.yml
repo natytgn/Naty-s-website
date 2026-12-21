@@ -314,6 +314,66 @@ collections:
               - { name: text, label: Text, widget: text }
               - { name: accent, label: Colour, widget: select, options: [yellow, blue, pink, teal] }
           - { name: cvPdf, label: CV PDF, widget: file, hint: "Upload your CV as a PDF." }
+          - name: meta
+            label: "Website details: tab titles, description, favicon, link previews"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: siteTitle, label: Site name (shown after " · " in tab titles), widget: string, default: Natnael }
+              - { name: homeTitle, label: Homepage tab title, widget: string }
+              - { name: description, label: "Site description (homepage, search results, link previews)", widget: text, hint: "About 150 characters." }
+              - { name: favicon, label: Favicon, widget: image, required: false, hint: "Square SVG or PNG, at least 512×512. SVG is kept as is; PNG is saved as WebP, which current browsers support. Leave empty for the default." }
+              - { name: shareImage, label: "Link preview picture (1200×630)", widget: image, required: false, hint: "Shown when the site is shared on LinkedIn, Telegram, X and others. Needs the website address below." }
+              - { name: shareImageAlt, label: Link preview picture description, widget: string, required: false }
+              - { name: siteUrl, label: "Website address (e.g. https://example.com)", widget: string, required: false, pattern: ["^(https://[^\\s]+)?$", "Start with https://"], hint: "Fill this in once your domain is live. Used for link previews and the canonical address." }
+              - { name: noindex, label: Hide the site from search engines, widget: boolean, default: false, hint: "Useful while the site is still full of [TODO]s." }
+              - name: pages
+                label: Page titles and descriptions
+                widget: object
+                collapsed: true
+                fields:
+                  - name: about
+                    label: "About page"
+                    widget: object
+                    collapsed: true
+                    fields:
+                      - { name: title, label: Tab title (before " · site name"), widget: string, required: false }
+                      - { name: description, label: Description for search results and link previews, widget: text, required: false }
+                  - name: projects
+                    label: "Projects page"
+                    widget: object
+                    collapsed: true
+                    fields:
+                      - { name: title, label: Tab title (before " · site name"), widget: string, required: false }
+                      - { name: description, label: Description for search results and link previews, widget: text, required: false }
+                  - name: blog
+                    label: "Blog page"
+                    widget: object
+                    collapsed: true
+                    fields:
+                      - { name: title, label: Tab title (before " · site name"), widget: string, required: false }
+                      - { name: description, label: Description for search results and link previews, widget: text, required: false }
+                  - name: gallery
+                    label: "Gallery page"
+                    widget: object
+                    collapsed: true
+                    fields:
+                      - { name: title, label: Tab title (before " · site name"), widget: string, required: false }
+                      - { name: description, label: Description for search results and link previews, widget: text, required: false }
+                  - name: publications
+                    label: "Publications page"
+                    widget: object
+                    collapsed: true
+                    fields:
+                      - { name: title, label: Tab title (before " · site name"), widget: string, required: false }
+                      - { name: description, label: Description for search results and link previews, widget: text, required: false }
+                  - name: cv
+                    label: "CV page"
+                    widget: object
+                    collapsed: true
+                    fields:
+                      - { name: title, label: Tab title (before " · site name"), widget: string, required: false }
+                      - { name: description, label: Description for search results and link previews, widget: text, required: false }
           - name: about
             label: About page
             widget: object

@@ -1,5 +1,5 @@
 import { mountVisuals } from './viz.js';
-import { initPage, loadText, loadJSON, idFromUrl, parseFrontMatter, markdown, t, esc, safeUrl, icon, formatDate, setMeta, showError } from './site.js';
+import { initPage, loadText, loadJSON, idFromUrl, parseFrontMatter, markdown, t, esc, safeUrl, icon, formatDate, setMeta, showError, siteTitle } from './site.js';
 
 async function main() {
   const main = document.getElementById('main');
@@ -13,7 +13,7 @@ async function main() {
       return;
     }
     const [{ data, body }, md] = await Promise.all([loadText(`content/posts/${id}.md`).then(parseFrontMatter), markdown()]);
-    setMeta({ title: `${data.title} · ${site.name}`, description: data.description });
+    setMeta({ title: `${data.title} · ${siteTitle(site)}`, description: data.description });
     const cover = safeUrl(data.cover);
     out.innerHTML = `
       <a class="link inline-flex items-center gap-2 text-sm" href="blog.html">${icon('arrow-left')} All posts</a>
